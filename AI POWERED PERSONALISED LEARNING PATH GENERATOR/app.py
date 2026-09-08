@@ -164,6 +164,35 @@ st.set_page_config(page_title="Personalised Learning Platform", page_icon="LP", 
 auth_db.init_db()
 
 
+def apply_ui_theme():
+    st.markdown("""
+    <style>
+        :root { --ink: #172033; --muted: #667085; --line: #e5e7eb; --brand: #2563eb; --soft: #f7f9fc; --mint: #e9f8f1; }
+        .block-container { max-width: 1180px; padding-top: 2.2rem; padding-bottom: 3rem; }
+        [data-testid="stSidebar"] { border-right: 1px solid var(--line); }
+        h1, h2, h3 { color: var(--ink); letter-spacing: 0; }
+        h1 { font-size: 2.15rem; }
+        .eyebrow { color: var(--brand); font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .3rem; }
+        .muted { color: var(--muted); }
+        .metric-card, .info-card, .course-card, .skill-card, .journey-card, .answer-card { border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; background: white; box-shadow: 0 4px 16px rgba(23, 32, 51, .04); margin-bottom: .85rem; }
+        .metric-card { min-height: 100px; }
+        .metric-label { color: var(--muted); font-size: .82rem; }
+        .metric-value { color: var(--ink); font-size: 1.7rem; font-weight: 700; margin-top: .25rem; }
+        .card-title { color: var(--ink); font-size: 1.05rem; font-weight: 700; margin-bottom: .28rem; }
+        .card-meta { color: var(--muted); font-size: .84rem; line-height: 1.55; }
+        .status-pill { color: #176b43; background: var(--mint); border-radius: 999px; display: inline-block; font-size: .75rem; font-weight: 700; padding: .2rem .55rem; }
+        .status-pill.neutral { color: #475467; background: #f2f4f7; }
+        .section-rule { border-top: 1px solid var(--line); margin: 1.4rem 0; }
+        [data-testid="stMetric"] { border: 1px solid var(--line); border-radius: 14px; padding: .75rem 1rem; background: white; }
+        div[data-testid="stTabs"] button { font-weight: 600; }
+        @media (max-width: 700px) { .block-container { padding: 1rem .8rem 2rem; } h1 { font-size: 1.7rem; } }
+    </style>
+    """, unsafe_allow_html=True)
+
+
+apply_ui_theme()
+
+
 @st.cache_data
 def read_csv(path):
     if not Path(path).exists():
@@ -229,7 +258,9 @@ def grounded_answer(question, results, path, user):
     return "I couldn't find relevant information in the knowledge base for this question."
 
 def auth_page():
-    st.title("Personalised Learning Platform")
+    st.markdown('<div class="eyebrow">AI learning studio</div>', unsafe_allow_html=True)
+    st.title("AI-Powered Personalised Learning")
+    st.caption("Build a focused learning path with intelligent skill analysis, course recommendations, and guided practice.")
 
     # Get reset token from email link
     url_reset_token = st.query_params.get("reset_token", "")
@@ -494,6 +525,20 @@ def user_dashboard(user):
     return profile, path, gaps, courses, data
 
 
+def card_value(value, fallback="Not specified"):
+    text = str(value).strip() if value is not None else ""
+    return text if text and text.casefold() not in {"nan", "none"} else fallback
+
+
+def render_card(title, body, meta="", status=""):
+    status_html = f'<span class="status-pill">{status}</span>' if status else ""
+    meta_html = f'<div class="card-meta">{meta}</div>' if meta else ""
+    st.markdown(
+        f'<div class="info-card"><div class="card-title">{title}</div>{status_html}{meta_html}{body}</div>',
+        unsafe_allow_html=True,
+    )
+
+
 def dashboard(user):
     if user.get("id") == 0:
         profile, path, gaps, courses = sample_dashboard()
@@ -502,8 +547,11 @@ def dashboard(user):
     else:
         profile, path, gaps, courses, data = user_dashboard(user)
         dynamic = True
-    st.title(f"Welcome, {profile.get('Student', user['full_name'])}")
-    st.caption(f"Career goal: {profile.get('Career Goal', profile.get('Job Profession', 'Not specified'))}  ·  Interests: {profile.get('Interests', 'Project reference profile')}")
+    student_name = profile.get('Student', user['full_name'])
+    career_goal = profile.get('Career Goal', profile.get('Job Profession', 'Not specified'))
+    st.markdown('<div class="eyebrow">Your learning workspace</div>', unsafe_allow_html=True)
+    st.title(f"Welcome, {student_name}")
+    st.caption(f"Career goal: {card_value(career_goal)}  ·  Interests: {card_value(profile.get('Interests', 'Project reference profile'))}")
     if dynamic:
         st.info("Your registered profile is isolated to your account.")
     if dynamic:
@@ -512,28 +560,55 @@ def dashboard(user):
         available = int((path["Course Status"] == "Course Available").sum()) if "Course Status" in path else 0
     total = len(path)
     completed = int((path["progress_status"] == "Completed").sum()) if dynamic and "progress_status" in path else 0
-    metrics = st.columns(4)
-    metrics[0].metric("Learning steps", total)
-    metrics[1].metric("Courses", available)
-    metrics[2].metric("Skill gaps", len(gaps))
-    metrics[3].metric("Progress", f"{completed}/{total}")
+    quiz_results = data.get("quiz_results", [])
+    quiz_score = "--"
+    if quiz_results:
+        quiz_score = f"{sum(float(result.get('percentage', 0)) for result in quiz_results) / len(quiz_results):.0f}%"
+    metric_data = [("Overall progress", f"{completed}/{total}"), ("Learning steps", total), ("Available courses", available), ("Quiz performance", quiz_score)]
+    metric_columns = st.columns(4)
+    for column, (label, value) in zip(metric_columns, metric_data):
+        with column:
+            st.markdown(f'<div class="metric-card"><div class="metric-label">{label}</div><div class="metric-value">{value}</div></div>', unsafe_allow_html=True)
     st.progress(completed / total if total else 0, text=f"{completed} of {total} steps completed")
+    st.markdown('<div class="section-rule"></div><div class="eyebrow">The plan at a glance</div><h2>Your Learning Journey</h2>', unsafe_allow_html=True)
+    st.caption("Follow each step in sequence, practise the skill, and mark your progress as you grow.")
 
-    profile_tab, gap_tab, course_tab, path_tab, quiz_tab, rag_tab = st.tabs(["My Profile", "Skill Analysis", "Courses", "Learning Path", "Quizzes", "RAG Assistant"])
+    profile_tab, gap_tab, course_tab, path_tab, progress_tab, quiz_tab, rag_tab = st.tabs(["Dashboard & Profile", "Skill Analysis", "Courses", "Learning Path", "Progress", "Quiz", "RAG Assistant"])
     with profile_tab:
+        st.subheader("Your profile")
         left, right = st.columns([1, 2])
         with left:
+            profile_lines = []
             for key in ("Student", "Student ID", "Career Goal", "Interests", "Current Skills", "Completed Skills", "Learning Progress", "Job Profession", "Dominant Intelligence", "Intelligence Score"):
-                if key in profile: st.write(f"**{key}:** {profile[key]}")
+                if key in profile:
+                    profile_lines.append(f"<div class=\"card-meta\"><strong>{key}</strong><br>{card_value(profile[key])}</div>")
+            render_card("Personal learning profile", "".join(profile_lines), status="Active learner" if dynamic else "Sample profile")
         with right:
             intelligence = [column for column in ("Linguistic", "Musical", "Bodily", "Logical Mathematical", "Spatial Visualization", "Interpersonal", "Intrapersonal", "Naturalist") if column in profile]
-            if intelligence: st.bar_chart(pd.DataFrame({"Intelligence": intelligence, "Score": [profile[column] for column in intelligence]}).set_index("Intelligence"), horizontal=True)
+            if intelligence:
+                st.markdown('<div class="card-title">Learning strengths</div>', unsafe_allow_html=True)
+                st.bar_chart(pd.DataFrame({"Intelligence": intelligence, "Score": [profile[column] for column in intelligence]}).set_index("Intelligence"), horizontal=True)
+            else:
+                render_card("Learning level", card_value(user.get("preferred_level", "Not specified")), "Your recommended path is tailored to this level.")
     with gap_tab:
         if dynamic and not gaps.empty:
             gaps = gaps.assign(status=gaps["skill"].map(dict(zip(path["skill"], path["progress_status"]))))
             gaps["gap"] = gaps["status"].map(lambda status: "No Gap" if status == "Completed" else "Gap")
-        st.metric("Total skill gaps", int((gaps.get("gap", pd.Series(dtype=str)) == "Gap").sum()))
-        st.dataframe(gaps, width="stretch", hide_index=True)
+        gap_count = int((gaps.get("gap", pd.Series(dtype=str)) == "Gap").sum())
+        st.metric("Skills to strengthen", gap_count)
+        if gaps.empty:
+            st.info("No skill analysis is available yet.")
+        else:
+            skill_columns = st.columns(2)
+            for index, (_, skill) in enumerate(gaps.iterrows()):
+                skill_name = card_value(skill.get("skill", skill.get("Skill", "Skill")))
+                current = card_value(skill.get("current_level", skill.get("proficiency", skill.get("status", "In progress"))))
+                target = card_value(skill.get("target_level", skill.get("target", "Not specified")))
+                gap_status = card_value(skill.get("gap", "Gap"))
+                priority = card_value(skill.get("priority", "Recommended"))
+                recommendation = card_value(skill.get("recommendation", skill.get("suggestion", "Practise this skill through the recommended learning path.")))
+                with skill_columns[index % 2]:
+                    render_card(skill_name, f'<div class="card-meta"><strong>Current:</strong> {current} &nbsp; <strong>Target:</strong> {target}<br><strong>Gap:</strong> {gap_status} &nbsp; <strong>Priority:</strong> {priority}<br>{recommendation}</div>', status=priority)
     with course_tab:
         if dynamic and not path.empty:
             available_courses = courses[courses["course_status"] != "Completed"].copy() if not courses.empty else pd.DataFrame()
@@ -549,18 +624,56 @@ def dashboard(user):
                 unavailable["course_url"] = ""
                 unavailable_courses = unavailable[["skill", "skill_key", "course_name", "provider", "level", "rating", "duration", "course_status", "course_url"]]
                 available_courses = unavailable_courses if available_courses.empty else pd.concat([available_courses, unavailable_courses], ignore_index=True)
-            visible_columns = [column for column in ("skill", "skill_category", "course_name", "provider", "level", "rating", "duration", "course_status", "course_url") if column in available_courses]
-            st.dataframe(available_courses[visible_columns], column_config={"course_url": st.column_config.LinkColumn("Course Link")}, width="stretch", hide_index=True)
+            if available_courses.empty:
+                st.info("No course recommendations are available yet.")
+            else:
+                course_columns = st.columns(2)
+                for index, (_, course) in enumerate(available_courses.iterrows()):
+                    status = card_value(course.get("course_status", "Course Available"))
+                    title = card_value(course.get("course_name", "Recommended course"))
+                    details = f"<div class=\"card-meta\"><strong>Skill:</strong> {card_value(course.get('skill', course.get('skill_key', '')))}<br><strong>Provider:</strong> {card_value(course.get('provider'))}<br><strong>Level:</strong> {card_value(course.get('level'))} &nbsp; <strong>Rating:</strong> {card_value(course.get('rating'))}<br><strong>Duration:</strong> {card_value(course.get('duration'))}</div>"
+                    with course_columns[index % 2]:
+                        render_card(title, details, status=status, meta=card_value(course.get("description", "")))
+                        course_url = card_value(course.get("course_url"), "")
+                        if course_url:
+                            st.link_button("Open course", course_url, use_container_width=True)
         else:
-            st.dataframe(courses, width="stretch", hide_index=True)
+            if courses.empty:
+                st.info("No course recommendations are available yet.")
+            else:
+                st.dataframe(courses, width="stretch", hide_index=True)
         if dynamic and courses.empty: st.info("No course recommendations are available yet.")
     with path_tab:
         if dynamic and not path.empty:
+            st.caption("Update a step's status as you complete it. Changes are saved to your learning path.")
             for _, step in path.iterrows():
-                status = st.selectbox(f"Step {step['sequence']}: {step['skill']}", ["Not Started", "In Progress", "Completed"], index=["Not Started", "In Progress", "Completed"].index(step["progress_status"]), key=f"status_{step['id']}")
+                status_options = ["Not Started", "In Progress", "Completed"]
+                current_status = step.get("progress_status", "Not Started")
+                with st.container(border=True):
+                    st.markdown(f"**Step {step['sequence']} · {step['skill']}**")
+                    st.caption(f"{card_value(step.get('stage', step.get('skill_category', 'Learning stage')))} · Priority: {card_value(step.get('priority', 'Recommended'))}")
+                    st.write(f"Recommended course: {card_value(step.get('course_name'))}")
+                    if card_value(step.get("course_url"), ""):
+                        st.link_button("Open recommended course", step["course_url"])
+                    st.write(card_value(step.get("recommendation", "Follow this step in your learning journey.")))
+                    status = st.selectbox("Current status", status_options, index=status_options.index(current_status) if current_status in status_options else 0, key=f"status_{step['id']}")
                 if status != step["progress_status"]: auth_db.update_progress(user["id"], step["id"], status); st.rerun()
-            st.dataframe(path, width="stretch", hide_index=True)
         else: st.dataframe(path, width="stretch", hide_index=True)
+    with progress_tab:
+        st.subheader("Progress overview")
+        progress_columns = st.columns(3)
+        with progress_columns[0]:
+            st.metric("Completed steps", completed)
+        with progress_columns[1]:
+            st.metric("In progress", int((path.get("progress_status", pd.Series(dtype=str)) == "In Progress").sum()))
+        with progress_columns[2]:
+            st.metric("Completed skills", len(profile.get("Completed Skills", "").split(", ")) if profile.get("Completed Skills", "") not in {"", "None yet"} else 0)
+        st.progress(completed / total if total else 0, text=f"Overall progress · {completed} of {total} steps")
+        if quiz_results:
+            latest_quiz = quiz_results[-1]
+            st.markdown(f'<div class="info-card"><div class="card-title">Quiz performance</div><div class="card-meta">Latest result: {card_value(latest_quiz.get("percentage"))}% · {card_value(latest_quiz.get("score"))} correct answers</div></div>', unsafe_allow_html=True)
+        else:
+            st.info("Complete a quiz to see your performance here.")
     with quiz_tab:
         if path.empty: st.info("No learning steps available.")
         else:
@@ -597,12 +710,14 @@ def dashboard(user):
                 question_index = max(0, min(st.session_state.get("quiz_index", 0), total_questions - 1))
                 st.session_state.quiz_index = question_index
                 if not submitted_for_skill:
-                    st.write(f"Question {question_index + 1} of {total_questions}")
+                    st.markdown(f'<div class="eyebrow">Knowledge check</div><h3>Question {question_index + 1} of {total_questions}</h3>', unsafe_allow_html=True)
                     st.progress((question_index + 1) / total_questions, text=f"Question {question_index + 1} / {total_questions}")
                     question_row = quiz_rows[question_index]
                     options = [question_row["option_a"], question_row["option_b"], question_row["option_c"], question_row["option_d"]]
                     answer_key = str(question_row["id"])
-                    chosen = st.radio(question_row["question"], options, index=options.index(st.session_state.quiz_answers[answer_key]) if answer_key in st.session_state.quiz_answers and st.session_state.quiz_answers[answer_key] in options else None, key=f"question_{quiz_key}_{question_row['id']}")
+                    with st.container(border=True):
+                        st.markdown(f"**{question_row['question']}**")
+                        chosen = st.radio("Answer options", options, index=options.index(st.session_state.quiz_answers[answer_key]) if answer_key in st.session_state.quiz_answers and st.session_state.quiz_answers[answer_key] in options else None, key=f"question_{quiz_key}_{question_row['id']}", label_visibility="collapsed")
                     if chosen is not None:
                         st.session_state.quiz_answers[answer_key] = chosen
                     navigation = st.columns(3)
@@ -631,12 +746,12 @@ def dashboard(user):
                     quiz_rows = st.session_state.get("submitted_quiz", quiz_rows)
                     submitted_answers = st.session_state.get("submitted_answers", st.session_state.quiz_answers)
                     st.subheader("Quiz Result")
-                    st.write(f"**Skill:** {selected_skill}")
-                    st.write(f"**Score:** {score} / {total}")
-                    st.write(f"**Correct Answers:** {score}")
-                    st.write(f"**Incorrect Answers:** {total - score}")
-                    st.write(f"**Percentage:** {percentage:.2f}%")
-                    st.write(f"**Status:** {'Passed' if percentage >= 70 else 'Failed'}")
+                    st.caption(f"{selected_skill} · {score} correct out of {total}")
+                    result_columns = st.columns(4)
+                    for column, (label, value) in zip(result_columns, [("Score", f"{score}/{total}"), ("Correct", score), ("Incorrect", total - score), ("Percentage", f"{percentage:.1f}%")]):
+                        with column:
+                            st.metric(label, value)
+                    st.markdown(f"**Result:** {'Passed' if percentage >= 70 else 'Failed'}")
                     feedback = "Excellent! Strong understanding." if percentage >= 90 else "Good job! Review the incorrect concepts." if percentage >= 70 else "Needs improvement. Practice this skill again." if percentage >= 50 else "Review the learning material and retry."
                     st.success(f"Score: {score} / {total}\n\nPercentage: {percentage:.1f}%\n\nCorrect Answers: {score}\n\nIncorrect Answers: {total - score}\n\n{feedback}")
                     incorrect_rows = [row for row in quiz_rows if str(submitted_answers.get(str(row["id"]), "")).strip().casefold() != str(row["correct_answer"]).strip().casefold()]
@@ -689,7 +804,9 @@ def dashboard(user):
             elif not active_quiz:
                 st.info("No quiz attempts yet.")
     with rag_tab:
-        question = st.text_input("Ask about your learning path", placeholder="What should I learn next?", key="rag_question")
+        st.markdown('<div class="eyebrow">Grounded learning assistant</div><h2>Ask about your learning path</h2>', unsafe_allow_html=True)
+        st.caption("Get guidance grounded in your learning path and the platform knowledge base. Your question is processed only when you ask.")
+        question = st.text_input("Your question", placeholder="What should I learn next?", key="rag_question")
         debug_rag = st.checkbox("Show retrieval diagnostics", value=False)
         if st.button("Ask / Generate Answer", type="primary"):
             if not question.strip():
@@ -698,8 +815,9 @@ def dashboard(user):
                 st.session_state.rag_results = rag_search(question.strip(), user)
                 st.session_state.rag_answer = grounded_answer(question.strip(), st.session_state.rag_results, path, user)
         if st.session_state.get("rag_answer"):
-            st.subheader("Answer")
+            st.markdown('<div class="answer-card"><div class="card-title">Answer</div>', unsafe_allow_html=True)
             st.markdown(st.session_state.rag_answer)
+            st.markdown('</div>', unsafe_allow_html=True)
             results = st.session_state.get("rag_results", [])
             if debug_rag and results and "error" not in results[0]:
                 st.subheader("Retrieved Chunks")
