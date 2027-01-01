@@ -1041,13 +1041,12 @@ def render_educational_learning_path(user):
                             course_url,
                         )
 
-
 def render_page_header(section, title, description):
-    if section:
-        st.markdown(f'<div class="page-kicker">{section}</div>', unsafe_allow_html=True)
     st.title(title)
-    st.markdown(f'<p class="page-subtitle">{description}</p>', unsafe_allow_html=True)
-
+    st.markdown(
+        f'<p class="page-subtitle">{description}</p>',
+        unsafe_allow_html=True
+    )
 
 def render_overview(user, profile, path, courses, data, dynamic):
     render_page_header(
@@ -1349,7 +1348,7 @@ def render_legacy_courses(user, courses, path, dynamic):
 
 def render_career_insights(user, gaps, path):
     render_page_header(
-        "Career insights",
+        None,
         "Evidence and skill gaps",
         "Review your existing skill analysis and query the platform's retrieved career knowledge.",
     )
