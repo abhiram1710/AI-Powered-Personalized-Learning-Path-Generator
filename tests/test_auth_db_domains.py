@@ -16,6 +16,37 @@ from educational_path_recommendations import build_learning_path, load_recommend
 from streamlit.testing.v1 import AppTest
 
 
+class _PsycopgPlaceholderCheckingConnection:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, query, parameters=()):
+        placeholders = 0
+        position = 0
+        while position < len(query):
+            if query[position] != "%":
+                position += 1
+                continue
+            if position + 1 == len(query):
+                raise ValueError("Incomplete Psycopg placeholder")
+            marker = query[position + 1]
+            if marker == "%":
+                position += 2
+            elif marker in {"s", "b", "t"}:
+                placeholders += 1
+                position += 2
+            else:
+                raise ValueError(f"Invalid Psycopg placeholder: %{marker}")
+        if placeholders != len(parameters):
+            raise ValueError("Psycopg placeholder count does not match parameters")
+        return self.connection.execute(query.replace("%%", "%"), parameters)
+
+
+class _PostgresConnectionForTest(auth_db._PostgresConnection):
+    def __init__(self, connection):
+        self.connection = _PsycopgPlaceholderCheckingConnection(connection)
+
+
 class RegisteredDomainTests(unittest.TestCase):
     def test_password_reset_url_uses_streamlit_secret_and_rejects_missing_url(self):
         with (
@@ -230,6 +261,61 @@ class RegisteredDomainTests(unittest.TestCase):
 
         self.assertEqual(user["preferred_domain"], "Data Science")
         self.assertIsNone(unmapped_user["preferred_domain"])
+
+    def test_domain_backfill_runs_with_sqlite_and_psycopg_placeholders(self):
+        career_goals = [
+            (1, "Machine Learning Engineer", None),
+            (2, "Data Scientist", None),
+            (3, "Data Analytics Specialist", None),
+            (4, "Cyber Security Analyst", None),
+            (5, "Web Developer", None),
+            (6, "Cloud Engineer", None),
+            (7, "Software Engineer", None),
+            (8, "Web Developer", "Cybersecurity"),
+            (9, "Cloud Engineer", ""),
+        ]
+        expected_domains = {
+            1: "Artificial Intelligence and Machine Learning",
+            2: "Data Science",
+            3: "Data Analytics",
+            4: "Cybersecurity",
+            5: "Web Development",
+            6: "Cloud Computing",
+            7: "Software Development",
+            8: "Cybersecurity",
+            9: "Cloud Computing",
+        }
+
+        for backend in ("sqlite", "postgresql"):
+            with self.subTest(backend=backend):
+                connection = sqlite3.connect(":memory:")
+                connection.row_factory = sqlite3.Row
+                connection.execute(
+                    "CREATE TABLE users (id INTEGER PRIMARY KEY, career_goal TEXT, "
+                    "preferred_domain TEXT)"
+                )
+                connection.executemany(
+                    "INSERT INTO users(id, career_goal, preferred_domain) "
+                    "VALUES (?, ?, ?)",
+                    career_goals,
+                )
+                db = (
+                    connection
+                    if backend == "sqlite"
+                    else _PostgresConnectionForTest(connection)
+                )
+
+                auth_db._backfill_preferred_domains(db)
+
+                rows = connection.execute(
+                    "SELECT id, preferred_domain FROM users ORDER BY id"
+                ).fetchall()
+                self.assertEqual(len(rows), len(career_goals))
+                self.assertEqual(
+                    {row["id"]: row["preferred_domain"] for row in rows},
+                    expected_domains,
+                )
+                connection.close()
 
     def test_registration_rejects_an_unsupported_domain(self):
         with self.assertRaisesRegex(ValueError, "supported learning domain"):
