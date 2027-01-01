@@ -224,11 +224,71 @@ def apply_ui_theme():
         [role="listbox"], [role="option"], [data-baseweb="menu"] { color: var(--text) !important; background: var(--panel-raised) !important; border-color: var(--line) !important; }
         [role="option"]:hover, [role="option"][aria-selected="true"] { background: #29364B !important; }
         input:focus, textarea:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 1px var(--accent) !important; }
-        .stButton button, [data-testid="stFormSubmitButton"] button, [data-testid="stLinkButton"] a { border-radius: 10px; font-weight: 620; transition: background .15s ease, border-color .15s ease; }
-        .stButton button, [data-testid="stLinkButton"] a { color: var(--text) !important; background: var(--panel-raised) !important; border: 1px solid var(--line) !important; }
-        .stButton button:hover, [data-testid="stLinkButton"] a:hover { border-color: #64748B !important; background: #233149 !important; }
-        button[kind="primary"], [data-testid="stFormSubmitButton"] button { color: #fff !important; background: var(--accent) !important; border: 1px solid var(--accent) !important; }
-        button[kind="primary"]:hover, [data-testid="stFormSubmitButton"] button:hover { background: #5558E8 !important; }
+        .stButton button,
+        [data-testid="stFormSubmitButton"] button,
+        [data-testid="stLinkButton"] a {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            opacity: 1 !important;
+            border-radius: 10px;
+            font-weight: 700 !important;
+            transition: background .15s ease, border-color .15s ease;
+        }
+        .stButton button *,
+        [data-testid="stFormSubmitButton"] button *,
+        [data-testid="stLinkButton"] a * {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            opacity: 1 !important;
+            font-weight: 700 !important;
+        }
+        .stButton button,
+        [data-testid="stLinkButton"] a {
+            background: var(--panel-raised) !important;
+            border: 1px solid var(--line) !important;
+        }
+        .stButton button[kind="primary"],
+        [data-testid="stFormSubmitButton"] button {
+            background: #5E62EF !important;
+            border: 1px solid #5E62EF !important;
+        }
+        .stButton button:not([kind="primary"]):not(:disabled):hover,
+        [data-testid="stLinkButton"] a:hover {
+            border-color: #64748B !important;
+            background: #233149 !important;
+        }
+        .stButton button[kind="primary"]:not(:disabled):hover,
+        [data-testid="stFormSubmitButton"] button:not(:disabled):hover {
+            background: #5558E8 !important;
+            border-color: #5558E8 !important;
+        }
+        .stButton button:not(:disabled):active,
+        [data-testid="stFormSubmitButton"] button:not(:disabled):active,
+        [data-testid="stLinkButton"] a:active {
+            border-color: #A5B4FC !important;
+        }
+        .stButton button:focus-visible,
+        [data-testid="stFormSubmitButton"] button:focus-visible,
+        [data-testid="stLinkButton"] a:focus-visible {
+            outline: 3px solid #A5B4FC !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 2px var(--canvas) !important;
+        }
+        .stButton button:disabled,
+        [data-testid="stFormSubmitButton"] button:disabled {
+            color: #CBD5E1 !important;
+            -webkit-text-fill-color: #CBD5E1 !important;
+            opacity: 1 !important;
+            background: #263248 !important;
+            border: 1px solid #3B4A61 !important;
+            cursor: not-allowed;
+        }
+        .stButton button:disabled *,
+        [data-testid="stFormSubmitButton"] button:disabled * {
+            color: #CBD5E1 !important;
+            -webkit-text-fill-color: #CBD5E1 !important;
+            opacity: 1 !important;
+        }
         [data-testid="stVerticalBlockBorderWrapper"] { background: var(--panel); border-color: var(--line) !important; border-radius: 16px !important; }
         [data-testid="stMetric"] { min-height: 116px; padding: 1rem 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 10px 28px rgba(0,0,0,.12); }
         [data-testid="stMetricLabel"] p { color: var(--muted) !important; font-size: .82rem; font-weight: 560; }
@@ -237,8 +297,22 @@ def apply_ui_theme():
         [data-testid="stProgressBar"] > div { background: #263248 !important; border-radius: 99px; }
         [data-testid="stProgressBar"] > div > div { background: linear-gradient(90deg, var(--accent), var(--accent-soft)) !important; border-radius: 99px; }
         [data-testid="stDataFrame"], [data-testid="stTable"] { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-        [data-testid="stTabs"] button { color: var(--muted) !important; }
-        [data-testid="stTabs"] button[aria-selected="true"] { color: #C7D2FE !important; border-bottom-color: var(--accent) !important; }
+        [data-testid="stTabs"] button,
+        [data-testid="stTabs"] button * {
+            color: #DCE7F5 !important;
+            -webkit-text-fill-color: #DCE7F5 !important;
+            opacity: 1 !important;
+            font-weight: 600 !important;
+        }
+        [data-testid="stTabs"] button[aria-selected="true"],
+        [data-testid="stTabs"] button[aria-selected="true"] * {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+        }
+        [data-testid="stTabs"] button:focus-visible {
+            outline: 3px solid #A5B4FC !important;
+            outline-offset: 2px;
+        }
         [data-testid="stAlert"] { border-radius: 12px; }
         .page-kicker { color: #A5B4FC; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: .45rem; }
         .page-kicker.workspace-heading {
