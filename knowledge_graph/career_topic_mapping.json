@@ -1,0 +1,122 @@
+{
+    "skill_topic_map": {
+        "python": "T02",
+        "sql": "T04",
+        "statistics": "T06",
+        "pandas": "T07",
+        "data preparation": "T07",
+        "data visualization": "T08",
+        "tableau": "T08",
+        "machine learning": "T10",
+        "predictive modeling": "T11",
+        "deep learning": "T14",
+        "neural networks": "T14",
+        "tensorflow": "T17",
+        "javascript": "T19",
+        "html": "T20",
+        "css": "T20",
+        "react": "T21",
+        "node.js": "T22",
+        "api development": "T23",
+        "cloud platforms": "T24",
+        "aws": "T24",
+        "linux": "T25",
+        "networking": "T25",
+        "docker": "T26",
+        "kubernetes": "T27",
+        "model deployment": "T28",
+        "git": "T29"
+    },
+    "careers": {
+        "data analyst": {
+            "ordered_topic_ids": [
+                "T06",
+                "T01",
+                "T04",
+                "T02",
+                "T07",
+                "T08"
+            ],
+            "unmapped_skills": []
+        },
+        "data scientist": {
+            "ordered_topic_ids": [
+                "T06",
+                "T01",
+                "T05",
+                "T04",
+                "T02",
+                "T07",
+                "T10",
+                "T08",
+                "T11"
+            ],
+            "unmapped_skills": []
+        },
+        "machine learning engineer": {
+            "ordered_topic_ids": [
+                "T06",
+                "T29",
+                "T01",
+                "T05",
+                "T04",
+                "T25",
+                "T02",
+                "T24",
+                "T07",
+                "T10",
+                "T26",
+                "T14",
+                "T17",
+                "T28"
+            ],
+            "unmapped_skills": []
+        },
+        "ml engineer": {
+            "ordered_topic_ids": [
+                "T06",
+                "T29",
+                "T01",
+                "T05",
+                "T04",
+                "T25",
+                "T02",
+                "T24",
+                "T07",
+                "T10",
+                "T26",
+                "T14",
+                "T17",
+                "T28"
+            ],
+            "unmapped_skills": []
+        },
+        "web developer": {
+            "ordered_topic_ids": [
+                "T29",
+                "T01",
+                "T19",
+                "T20",
+                "T22",
+                "T21",
+                "T23"
+            ],
+            "unmapped_skills": [
+                "Communication",
+                "Problem Solving"
+            ]
+        },
+        "cloud engineer": {
+            "ordered_topic_ids": [
+                "T29",
+                "T25",
+                "T24",
+                "T26",
+                "T27"
+            ],
+            "unmapped_skills": [
+                "Terraform"
+            ]
+        }
+    }
+}

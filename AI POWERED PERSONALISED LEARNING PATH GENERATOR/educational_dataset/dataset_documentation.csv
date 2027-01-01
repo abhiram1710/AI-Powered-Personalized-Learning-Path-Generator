@@ -1,0 +1,8 @@
+dataset,records,description,source,label_status
+Complete Course Catalogue,604,Original course catalogue containing course information and knowledge text.,Existing project course_knowledge_base.csv,Original course data
+Mapped Educational Dataset,112,"Course-topic mappings enriched with topic descriptions, difficulty, learning objectives, estimated hours and prerequisite information.",Existing course catalogue and Knowledge Graph topic metadata,Provisional course-topic mappings
+Academic Branch Catalogue,20,Catalogue of 20 academic engineering and computing branches for learner registration.,Manually defined academic branch options,Defined category labels
+Synthetic Learner Profiles,100,"Synthetic learner profiles containing academic branch, current level, known and target topics, learning interests, goals, preferred learning mode and available study hours.",Generated using existing Knowledge Graph topics and defined profile categories,Synthetic
+Training Profiles,60,Training partition of synthetic learner profiles; three learners per academic branch.,"Stratified split by academic branch, random_state=42",Synthetic
+Development Profiles,20,Development partition for tuning and validation; one learner per academic branch.,"Stratified split by academic branch, random_state=42",Synthetic
+Testing Profiles,20,Held-out testing partition for evaluation; one learner per academic branch.,"Stratified split by academic branch, random_state=42",Synthetic

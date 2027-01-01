@@ -1,0 +1,101 @@
+learner_id,target_domain,available_hours_per_week,recommended_topics,total_learning_hours,estimated_weeks
+L001,Software Engineering,9.0,1,8.0,0.89
+L002,Software Engineering,11.0,1,8.0,0.73
+L003,Web Development,10.0,2,27.0,2.7
+L004,AI and ML,9.0,2,22.0,2.44
+L005,AI and ML,14.0,3,34.0,2.43
+L006,AI and ML,12.0,3,37.0,3.08
+L007,Mathematics,3.0,1,15.0,5.0
+L008,Software Engineering,7.0,1,8.0,1.14
+L009,Web Development,13.0,2,27.0,2.08
+L010,Data Science,7.0,2,16.0,2.29
+L011,Cloud Computing,9.0,1,15.0,1.67
+L012,Mathematics,5.0,1,15.0,3.0
+L013,Mathematics,6.0,1,15.0,2.5
+L014,AI and ML,9.0,3,32.0,3.56
+L015,Web Development,9.0,1,10.0,1.11
+L016,Programming,12.0,2,27.0,2.25
+L017,Mathematics,14.0,1,15.0,1.07
+L018,AI and ML,7.0,2,20.0,2.86
+L019,AI and ML,11.0,2,22.0,2.0
+L020,Programming,15.0,1,8.0,0.53
+L021,Programming,12.0,2,20.0,1.67
+L022,Web Development,11.0,1,15.0,1.36
+L023,Data Science,9.0,3,26.0,2.89
+L024,AI and ML,9.0,2,25.0,2.78
+L025,Software Engineering,8.0,1,8.0,1.0
+L026,Data Science,8.0,1,12.0,1.5
+L027,Programming,12.0,2,27.0,2.25
+L028,Programming,3.0,1,15.0,5.0
+L029,AI and ML,8.0,2,22.0,2.75
+L030,Web Development,4.0,3,37.0,9.25
+L031,Programming,10.0,3,35.0,3.5
+L032,Cloud Computing,13.0,3,35.0,2.69
+L033,AI and ML,3.0,3,35.0,11.67
+L034,Cloud Computing,13.0,3,35.0,2.69
+L035,Software Engineering,4.0,1,8.0,2.0
+L036,Software Engineering,7.0,1,8.0,1.14
+L037,AI and ML,4.0,3,32.0,8.0
+L038,Programming,8.0,3,35.0,4.38
+L039,Programming,3.0,2,23.0,7.67
+L040,Cloud Computing,6.0,1,8.0,1.33
+L041,Mathematics,13.0,1,15.0,1.15
+L042,AI and ML,6.0,2,25.0,4.17
+L043,Data Science,7.0,2,20.0,2.86
+L044,Web Development,8.0,2,22.0,2.75
+L045,Software Engineering,15.0,1,8.0,0.53
+L046,Cloud Computing,8.0,3,35.0,4.38
+L047,AI and ML,15.0,2,20.0,1.33
+L048,Programming,5.0,2,27.0,5.4
+L049,Mathematics,3.0,1,15.0,5.0
+L050,Cloud Computing,12.0,3,35.0,2.92
+L051,Mathematics,8.0,1,15.0,1.88
+L052,Programming,7.0,1,12.0,1.71
+L053,Data Science,10.0,1,12.0,1.2
+L054,Software Engineering,13.0,1,8.0,0.62
+L055,Programming,5.0,1,15.0,3.0
+L056,Programming,14.0,2,23.0,1.64
+L057,Programming,12.0,2,20.0,1.67
+L058,Software Engineering,9.0,1,8.0,0.89
+L059,Mathematics,4.0,1,15.0,3.75
+L060,Programming,4.0,3,35.0,8.75
+L061,Data Science,13.0,1,8.0,0.62
+L062,Web Development,3.0,2,22.0,7.33
+L063,Programming,11.0,2,23.0,2.09
+L064,Data Science,8.0,3,26.0,3.25
+L065,Data Science,4.0,1,12.0,3.0
+L066,Cloud Computing,12.0,2,23.0,1.92
+L067,AI and ML,3.0,3,37.0,12.33
+L068,Programming,10.0,2,20.0,2.0
+L069,AI and ML,6.0,1,15.0,2.5
+L070,Mathematics,4.0,1,15.0,3.75
+L071,Mathematics,3.0,1,15.0,5.0
+L072,Programming,10.0,2,23.0,2.3
+L073,Software Engineering,12.0,1,8.0,0.67
+L074,Mathematics,12.0,1,15.0,1.25
+L075,Software Engineering,5.0,1,8.0,1.6
+L076,AI and ML,8.0,1,10.0,1.25
+L077,Mathematics,13.0,1,15.0,1.15
+L078,Cloud Computing,8.0,1,12.0,1.5
+L079,Programming,7.0,2,27.0,3.86
+L080,Web Development,12.0,2,27.0,2.25
+L081,Software Engineering,4.0,1,8.0,2.0
+L082,AI and ML,14.0,3,32.0,2.29
+L083,Data Science,15.0,3,26.0,1.73
+L084,Data Science,13.0,2,27.0,2.08
+L085,Cloud Computing,4.0,3,35.0,8.75
+L086,Cloud Computing,8.0,3,35.0,4.38
+L087,Software Engineering,8.0,1,8.0,1.0
+L088,Data Science,12.0,2,18.0,1.5
+L089,Web Development,7.0,3,37.0,5.29
+L090,Mathematics,10.0,1,15.0,1.5
+L091,AI and ML,4.0,2,22.0,5.5
+L092,Mathematics,14.0,1,15.0,1.07
+L093,Web Development,7.0,2,22.0,3.14
+L094,Mathematics,14.0,1,15.0,1.07
+L095,Web Development,3.0,3,37.0,12.33
+L096,Data Science,12.0,1,12.0,1.0
+L097,Cloud Computing,10.0,1,12.0,1.2
+L098,Web Development,11.0,1,10.0,0.91
+L099,Data Science,13.0,3,26.0,2.0
+L100,AI and ML,11.0,1,12.0,1.09

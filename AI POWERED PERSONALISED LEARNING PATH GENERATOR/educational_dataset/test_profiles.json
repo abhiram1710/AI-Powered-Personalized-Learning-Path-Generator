@@ -1,0 +1,893 @@
+[
+  {
+    "learner_id":"L027",
+    "target_domain":"Programming",
+    "current_level":"Intermediate",
+    "known_topic_ids":[
+      "T01"
+    ],
+    "target_topic_ids":[
+      "T02",
+      "T03"
+    ],
+    "available_hours_per_week":12,
+    "data_type":"synthetic",
+    "known_skills":[
+      "Programming Fundamentals"
+    ],
+    "target_skills":[
+      "Python Programming",
+      "Data Structures and Algorithms"
+    ],
+    "recommended_courses":[
+      "accounting data analytics with python",
+      "introducción a la programación en python i: aprendiendo a programar con python",
+      "building modern python applications on aws",
+      "introdução à ciência da computação com python parte 1",
+      "data analysis with python",
+      "foundations of data science: k-means clustering in python",
+      "introduction to portfolio construction and analysis with python",
+      "machine learning with python",
+      "математика и python для анализа данных",
+      "programming for everybody (getting started with python)",
+      "python basics",
+      "crash course on python",
+      "python data structures",
+      "introduction to data science in python",
+      "capstone: retrieving, processing, and visualizing data with python",
+      "using databases with python",
+      "python for data science and ai",
+      "data visualization with python",
+      "python functions, files, and dictionaries",
+      "applied machine learning in python",
+      "using python to access web data",
+      "using python to interact with the operating system",
+      "основы программирования на python",
+      "applied plotting, charting & data representation in python",
+      "python programming: a concise introduction",
+      "python and statistics for financial analysis",
+      "understanding and visualizing data with python",
+      "algorithmic toolbox",
+      "object-oriented data structures in c++",
+      "mathematical thinking in computer science"
+    ],
+    "branch_id":"BR17",
+    "academic_branch":"Robotics and Automation",
+    "learning_interests":[
+      "Data Science"
+    ],
+    "learning_goal":"Higher studies",
+    "preferred_learning_mode":"Video courses"
+  },
+  {
+    "learner_id":"L092",
+    "target_domain":"Mathematics",
+    "current_level":"Beginner",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T05"
+    ],
+    "available_hours_per_week":14,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Mathematics for Data Science"
+    ],
+    "recommended_courses":[
+      "data science math skills",
+      "mathematics for machine learning: linear algebra",
+      "mathematics for machine learning: multivariate calculus",
+      "mathematics for machine learning: pca"
+    ],
+    "branch_id":"BR03",
+    "academic_branch":"Data Science",
+    "learning_interests":[
+      "AI and ML",
+      "Web Development",
+      "Programming"
+    ],
+    "learning_goal":"Career transition",
+    "preferred_learning_mode":"Hands-on projects"
+  },
+  {
+    "learner_id":"L032",
+    "target_domain":"Cloud Computing",
+    "current_level":"Advanced",
+    "known_topic_ids":[
+      "T26",
+      "T29"
+    ],
+    "target_topic_ids":[
+      "T24",
+      "T27",
+      "T25"
+    ],
+    "available_hours_per_week":13,
+    "data_type":"synthetic",
+    "known_skills":[
+      "Docker and Containerization",
+      "Git and Version Control"
+    ],
+    "target_skills":[
+      "Cloud Computing Fundamentals",
+      "Kubernetes and Orchestration",
+      "Linux and Networking"
+    ],
+    "recommended_courses":[
+      "introduction to cloud computing",
+      "getting started with google kubernetes engine",
+      "the bits and bytes of computer networking"
+    ],
+    "branch_id":"BR10",
+    "academic_branch":"Civil Engineering",
+    "learning_interests":[
+      "Cloud Computing",
+      "Data Science",
+      "AI and ML"
+    ],
+    "learning_goal":"Skill development",
+    "preferred_learning_mode":"Mixed learning"
+  },
+  {
+    "learner_id":"L021",
+    "target_domain":"Programming",
+    "current_level":"Beginner",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T02",
+      "T01"
+    ],
+    "available_hours_per_week":12,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Python Programming",
+      "Programming Fundamentals"
+    ],
+    "recommended_courses":[
+      "accounting data analytics with python",
+      "introducción a la programación en python i: aprendiendo a programar con python",
+      "building modern python applications on aws",
+      "introdução à ciência da computação com python parte 1",
+      "data analysis with python",
+      "foundations of data science: k-means clustering in python",
+      "introduction to portfolio construction and analysis with python",
+      "machine learning with python",
+      "математика и python для анализа данных",
+      "programming for everybody (getting started with python)",
+      "python basics",
+      "crash course on python",
+      "python data structures",
+      "introduction to data science in python",
+      "capstone: retrieving, processing, and visualizing data with python",
+      "using databases with python",
+      "python for data science and ai",
+      "data visualization with python",
+      "python functions, files, and dictionaries",
+      "applied machine learning in python",
+      "using python to access web data",
+      "using python to interact with the operating system",
+      "основы программирования на python",
+      "applied plotting, charting & data representation in python",
+      "python programming: a concise introduction",
+      "python and statistics for financial analysis",
+      "understanding and visualizing data with python",
+      "c for everyone: programming fundamentals",
+      "computational thinking for problem solving",
+      "code yourself! an introduction to programming",
+      "introduction to computer programming",
+      "programming fundamentals"
+    ],
+    "branch_id":"BR07",
+    "academic_branch":"Electrical and Electronics Engineering",
+    "learning_interests":[
+      "Programming"
+    ],
+    "learning_goal":"Career transition",
+    "preferred_learning_mode":"Mixed learning"
+  },
+  {
+    "learner_id":"L070",
+    "target_domain":"Mathematics",
+    "current_level":"Advanced",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T05"
+    ],
+    "available_hours_per_week":4,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Mathematics for Data Science"
+    ],
+    "recommended_courses":[
+      "data science math skills",
+      "mathematics for machine learning: linear algebra",
+      "mathematics for machine learning: multivariate calculus",
+      "mathematics for machine learning: pca"
+    ],
+    "branch_id":"BR05",
+    "academic_branch":"Cybersecurity",
+    "learning_interests":[
+      "Software Engineering",
+      "Web Development",
+      "Programming"
+    ],
+    "learning_goal":"Skill development",
+    "preferred_learning_mode":"Video courses"
+  },
+  {
+    "learner_id":"L057",
+    "target_domain":"Programming",
+    "current_level":"Beginner",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T01",
+      "T02"
+    ],
+    "available_hours_per_week":12,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Programming Fundamentals",
+      "Python Programming"
+    ],
+    "recommended_courses":[
+      "c for everyone: programming fundamentals",
+      "computational thinking for problem solving",
+      "code yourself! an introduction to programming",
+      "introduction to computer programming",
+      "programming fundamentals",
+      "programming for everybody (getting started with python)",
+      "accounting data analytics with python",
+      "introducción a la programación en python i: aprendiendo a programar con python",
+      "building modern python applications on aws",
+      "introdução à ciência da computação com python parte 1",
+      "data analysis with python",
+      "foundations of data science: k-means clustering in python",
+      "introduction to portfolio construction and analysis with python",
+      "machine learning with python",
+      "математика и python для анализа данных",
+      "python basics",
+      "crash course on python",
+      "python data structures",
+      "introduction to data science in python",
+      "capstone: retrieving, processing, and visualizing data with python",
+      "using databases with python",
+      "python for data science and ai",
+      "data visualization with python",
+      "python functions, files, and dictionaries",
+      "applied machine learning in python",
+      "using python to access web data",
+      "using python to interact with the operating system",
+      "основы программирования на python",
+      "applied plotting, charting & data representation in python",
+      "python programming: a concise introduction",
+      "python and statistics for financial analysis",
+      "understanding and visualizing data with python"
+    ],
+    "branch_id":"BR12",
+    "academic_branch":"Biotechnology",
+    "learning_interests":[
+      "AI and ML",
+      "Data Science",
+      "Web Development"
+    ],
+    "learning_goal":"Career transition",
+    "preferred_learning_mode":"Reading materials"
+  },
+  {
+    "learner_id":"L044",
+    "target_domain":"Web Development",
+    "current_level":"Intermediate",
+    "known_topic_ids":[
+      "T01",
+      "T29"
+    ],
+    "target_topic_ids":[
+      "T20",
+      "T19"
+    ],
+    "available_hours_per_week":8,
+    "data_type":"synthetic",
+    "known_skills":[
+      "Programming Fundamentals",
+      "Git and Version Control"
+    ],
+    "target_skills":[
+      "HTML and CSS",
+      "JavaScript Programming"
+    ],
+    "recommended_courses":[
+      "programming foundations with javascript, html and css",
+      "html, css, and javascript for web developers",
+      "introduction to html5",
+      "introduction to css3"
+    ],
+    "branch_id":"BR09",
+    "academic_branch":"Mechanical Engineering",
+    "learning_interests":[
+      "Data Science",
+      "Programming",
+      "AI and ML"
+    ],
+    "learning_goal":"Higher studies",
+    "preferred_learning_mode":"Reading materials"
+  },
+  {
+    "learner_id":"L064",
+    "target_domain":"Data Science",
+    "current_level":"Beginner",
+    "known_topic_ids":[
+      "T01",
+      "T02",
+      "T04",
+      "T07"
+    ],
+    "target_topic_ids":[
+      "T09",
+      "T08",
+      "T06"
+    ],
+    "available_hours_per_week":8,
+    "data_type":"synthetic",
+    "known_skills":[
+      "Programming Fundamentals",
+      "Python Programming",
+      "SQL and Databases",
+      "Data Analysis with Python"
+    ],
+    "target_skills":[
+      "Data Science Foundations",
+      "Data Visualization",
+      "Statistics and Probability"
+    ],
+    "recommended_courses":[
+      "data science methodology",
+      "introduction to data science in python",
+      "what is data science?",
+      "introduction to accounting data analytics and visualization",
+      "data visualization with python",
+      "applied plotting, charting & data representation in python",
+      "basic statistics",
+      "bayesian statistics: from concept to data analysis",
+      "understanding clinical research: behind the statistics",
+      "introduction to statistics & data analysis in public health",
+      "bayesian statistics: techniques and models",
+      "probability and statistics: to p or not to p?",
+      "python and statistics for financial analysis",
+      "summary statistics in public health"
+    ],
+    "branch_id":"BR14",
+    "academic_branch":"Aerospace Engineering",
+    "learning_interests":[
+      "Cloud Computing",
+      "Mathematics",
+      "Programming"
+    ],
+    "learning_goal":"Higher studies",
+    "preferred_learning_mode":"Video courses"
+  },
+  {
+    "learner_id":"L078",
+    "target_domain":"Cloud Computing",
+    "current_level":"Beginner",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T25"
+    ],
+    "available_hours_per_week":8,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Linux and Networking"
+    ],
+    "recommended_courses":[
+      "the bits and bytes of computer networking"
+    ],
+    "branch_id":"BR15",
+    "academic_branch":"Automobile Engineering",
+    "learning_interests":[
+      "Mathematics",
+      "Cloud Computing"
+    ],
+    "learning_goal":"Placement preparation",
+    "preferred_learning_mode":"Reading materials"
+  },
+  {
+    "learner_id":"L029",
+    "target_domain":"AI and ML",
+    "current_level":"Advanced",
+    "known_topic_ids":[
+      "T01",
+      "T02",
+      "T05",
+      "T06",
+      "T10",
+      "T14"
+    ],
+    "target_topic_ids":[
+      "T17",
+      "T16"
+    ],
+    "available_hours_per_week":8,
+    "data_type":"synthetic",
+    "known_skills":[
+      "Programming Fundamentals",
+      "Python Programming",
+      "Mathematics for Data Science",
+      "Statistics and Probability",
+      "Machine Learning Foundations",
+      "Deep Learning Foundations"
+    ],
+    "target_skills":[
+      "TensorFlow and Model Implementation",
+      "Computer Vision"
+    ],
+    "recommended_courses":[
+      "convolutional neural networks in tensorflow",
+      "introduction to tensorflow for artificial intelligence, machine learning, and deep learning",
+      "natural language processing in tensorflow",
+      "convolutional neural networks"
+    ],
+    "branch_id":"BR18",
+    "academic_branch":"Agricultural Engineering",
+    "learning_interests":[
+      "Software Engineering"
+    ],
+    "learning_goal":"Skill development",
+    "preferred_learning_mode":"Video courses"
+  },
+  {
+    "learner_id":"L083",
+    "target_domain":"Data Science",
+    "current_level":"Advanced",
+    "known_topic_ids":[
+      "T01",
+      "T02"
+    ],
+    "target_topic_ids":[
+      "T04",
+      "T08",
+      "T07"
+    ],
+    "available_hours_per_week":15,
+    "data_type":"synthetic",
+    "known_skills":[
+      "Programming Fundamentals",
+      "Python Programming"
+    ],
+    "target_skills":[
+      "SQL and Databases",
+      "Data Visualization",
+      "Data Analysis with Python"
+    ],
+    "recommended_courses":[
+      "foundations for big data analysis with sql",
+      "using databases with python",
+      "databases and sql for data science",
+      "sql for data science",
+      "introduction to accounting data analytics and visualization",
+      "data visualization with python",
+      "applied plotting, charting & data representation in python",
+      "accounting data analytics with python",
+      "mastering data analysis in excel",
+      "bayesian statistics: from concept to data analysis",
+      "data analysis with python",
+      "data analytics for lean six sigma",
+      "introduction to data analysis using excel",
+      "excel fundamentals for data analysis",
+      "introduction to statistics & data analysis in public health",
+      "introduction to data analytics"
+    ],
+    "branch_id":"BR06",
+    "academic_branch":"Electronics and Communication Engineering",
+    "learning_interests":[
+      "Cloud Computing"
+    ],
+    "learning_goal":"Placement preparation",
+    "preferred_learning_mode":"Hands-on projects"
+  },
+  {
+    "learner_id":"L071",
+    "target_domain":"Mathematics",
+    "current_level":"Advanced",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T05"
+    ],
+    "available_hours_per_week":3,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Mathematics for Data Science"
+    ],
+    "recommended_courses":[
+      "data science math skills",
+      "mathematics for machine learning: linear algebra",
+      "mathematics for machine learning: multivariate calculus",
+      "mathematics for machine learning: pca"
+    ],
+    "branch_id":"BR01",
+    "academic_branch":"Computer Science and Engineering",
+    "learning_interests":[
+      "Data Science"
+    ],
+    "learning_goal":"Placement preparation",
+    "preferred_learning_mode":"Reading materials"
+  },
+  {
+    "learner_id":"L045",
+    "target_domain":"Software Engineering",
+    "current_level":"Beginner",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T29"
+    ],
+    "available_hours_per_week":15,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Git and Version Control"
+    ],
+    "recommended_courses":[
+      "introduction to git and github"
+    ],
+    "branch_id":"BR04",
+    "academic_branch":"Information Technology",
+    "learning_interests":[
+      "Software Engineering",
+      "Mathematics",
+      "Programming"
+    ],
+    "learning_goal":"Skill development",
+    "preferred_learning_mode":"Reading materials"
+  },
+  {
+    "learner_id":"L038",
+    "target_domain":"Programming",
+    "current_level":"Intermediate",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T02",
+      "T01",
+      "T03"
+    ],
+    "available_hours_per_week":8,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Python Programming",
+      "Programming Fundamentals",
+      "Data Structures and Algorithms"
+    ],
+    "recommended_courses":[
+      "accounting data analytics with python",
+      "introducción a la programación en python i: aprendiendo a programar con python",
+      "building modern python applications on aws",
+      "introdução à ciência da computação com python parte 1",
+      "data analysis with python",
+      "foundations of data science: k-means clustering in python",
+      "introduction to portfolio construction and analysis with python",
+      "machine learning with python",
+      "математика и python для анализа данных",
+      "programming for everybody (getting started with python)",
+      "python basics",
+      "crash course on python",
+      "python data structures",
+      "introduction to data science in python",
+      "capstone: retrieving, processing, and visualizing data with python",
+      "using databases with python",
+      "python for data science and ai",
+      "data visualization with python",
+      "python functions, files, and dictionaries",
+      "applied machine learning in python",
+      "using python to access web data",
+      "using python to interact with the operating system",
+      "основы программирования на python",
+      "applied plotting, charting & data representation in python",
+      "python programming: a concise introduction",
+      "python and statistics for financial analysis",
+      "understanding and visualizing data with python",
+      "c for everyone: programming fundamentals",
+      "computational thinking for problem solving",
+      "code yourself! an introduction to programming",
+      "introduction to computer programming",
+      "programming fundamentals",
+      "algorithmic toolbox",
+      "object-oriented data structures in c++",
+      "mathematical thinking in computer science"
+    ],
+    "branch_id":"BR11",
+    "academic_branch":"Chemical Engineering",
+    "learning_interests":[
+      "AI and ML",
+      "Data Science",
+      "Cloud Computing"
+    ],
+    "learning_goal":"Placement preparation",
+    "preferred_learning_mode":"Mixed learning"
+  },
+  {
+    "learner_id":"L024",
+    "target_domain":"AI and ML",
+    "current_level":"Advanced",
+    "known_topic_ids":[
+      "T01",
+      "T02",
+      "T05",
+      "T06",
+      "T10"
+    ],
+    "target_topic_ids":[
+      "T14",
+      "T12"
+    ],
+    "available_hours_per_week":9,
+    "data_type":"synthetic",
+    "known_skills":[
+      "Programming Fundamentals",
+      "Python Programming",
+      "Mathematics for Data Science",
+      "Statistics and Probability",
+      "Machine Learning Foundations"
+    ],
+    "target_skills":[
+      "Deep Learning Foundations",
+      "Unsupervised Learning"
+    ],
+    "recommended_courses":[
+      "improving deep neural networks: hyperparameter tuning, regularization and optimization",
+      "introduction to tensorflow for artificial intelligence, machine learning, and deep learning",
+      "neural networks and deep learning",
+      "foundations of data science: k-means clustering in python",
+      "mathematics for machine learning: pca"
+    ],
+    "branch_id":"BR20",
+    "academic_branch":"Information and Communication Technology",
+    "learning_interests":[
+      "Cloud Computing",
+      "Mathematics",
+      "Web Development"
+    ],
+    "learning_goal":"Career transition",
+    "preferred_learning_mode":"Hands-on projects"
+  },
+  {
+    "learner_id":"L081",
+    "target_domain":"Software Engineering",
+    "current_level":"Intermediate",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T29"
+    ],
+    "available_hours_per_week":4,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Git and Version Control"
+    ],
+    "recommended_courses":[
+      "introduction to git and github"
+    ],
+    "branch_id":"BR13",
+    "academic_branch":"Biomedical Engineering",
+    "learning_interests":[
+      "Web Development",
+      "Mathematics",
+      "Programming"
+    ],
+    "learning_goal":"Skill development",
+    "preferred_learning_mode":"Hands-on projects"
+  },
+  {
+    "learner_id":"L049",
+    "target_domain":"Mathematics",
+    "current_level":"Intermediate",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T05"
+    ],
+    "available_hours_per_week":3,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Mathematics for Data Science"
+    ],
+    "recommended_courses":[
+      "data science math skills",
+      "mathematics for machine learning: linear algebra",
+      "mathematics for machine learning: multivariate calculus",
+      "mathematics for machine learning: pca"
+    ],
+    "branch_id":"BR02",
+    "academic_branch":"Artificial Intelligence and Machine Learning",
+    "learning_interests":[
+      "Software Engineering"
+    ],
+    "learning_goal":"Placement preparation",
+    "preferred_learning_mode":"Hands-on projects"
+  },
+  {
+    "learner_id":"L020",
+    "target_domain":"Programming",
+    "current_level":"Intermediate",
+    "known_topic_ids":[
+
+    ],
+    "target_topic_ids":[
+      "T01"
+    ],
+    "available_hours_per_week":15,
+    "data_type":"synthetic",
+    "known_skills":[
+
+    ],
+    "target_skills":[
+      "Programming Fundamentals"
+    ],
+    "recommended_courses":[
+      "c for everyone: programming fundamentals",
+      "computational thinking for problem solving",
+      "code yourself! an introduction to programming",
+      "introduction to computer programming",
+      "programming fundamentals",
+      "programming for everybody (getting started with python)"
+    ],
+    "branch_id":"BR08",
+    "academic_branch":"Electrical Engineering",
+    "learning_interests":[
+      "AI and ML",
+      "Programming",
+      "Mathematics"
+    ],
+    "learning_goal":"Higher studies",
+    "preferred_learning_mode":"Hands-on projects"
+  },
+  {
+    "learner_id":"L019",
+    "target_domain":"AI and ML",
+    "current_level":"Advanced",
+    "known_topic_ids":[
+      "T01",
+      "T02",
+      "T05",
+      "T06",
+      "T14"
+    ],
+    "target_topic_ids":[
+      "T16",
+      "T10"
+    ],
+    "available_hours_per_week":11,
+    "data_type":"synthetic",
+    "known_skills":[
+      "Programming Fundamentals",
+      "Python Programming",
+      "Mathematics for Data Science",
+      "Statistics and Probability",
+      "Deep Learning Foundations"
+    ],
+    "target_skills":[
+      "Computer Vision",
+      "Machine Learning Foundations"
+    ],
+    "recommended_courses":[
+      "convolutional neural networks",
+      "convolutional neural networks in tensorflow",
+      "getting started with aws machine learning",
+      "fundamentals of machine learning for healthcare",
+      "google cloud platform big data and machine learning fundamentals",
+      "how google does machine learning",
+      "introduction to trading, machine learning & gcp",
+      "machine learning",
+      "machine learning for business professionals",
+      "introduction to machine learning",
+      "structuring machine learning projects",
+      "machine learning with python",
+      "machine learning foundations: a case study approach",
+      "applied machine learning in python",
+      "machine learning for all"
+    ],
+    "branch_id":"BR16",
+    "academic_branch":"Mechatronics Engineering",
+    "learning_interests":[
+      "Web Development",
+      "Mathematics"
+    ],
+    "learning_goal":"Skill development",
+    "preferred_learning_mode":"Reading materials"
+  },
+  {
+    "learner_id":"L018",
+    "target_domain":"AI and ML",
+    "current_level":"Advanced",
+    "known_topic_ids":[
+      "T01",
+      "T02",
+      "T05",
+      "T06"
+    ],
+    "target_topic_ids":[
+      "T12",
+      "T10"
+    ],
+    "available_hours_per_week":7,
+    "data_type":"synthetic",
+    "known_skills":[
+      "Programming Fundamentals",
+      "Python Programming",
+      "Mathematics for Data Science",
+      "Statistics and Probability"
+    ],
+    "target_skills":[
+      "Unsupervised Learning",
+      "Machine Learning Foundations"
+    ],
+    "recommended_courses":[
+      "foundations of data science: k-means clustering in python",
+      "mathematics for machine learning: pca",
+      "getting started with aws machine learning",
+      "fundamentals of machine learning for healthcare",
+      "google cloud platform big data and machine learning fundamentals",
+      "how google does machine learning",
+      "introduction to trading, machine learning & gcp",
+      "machine learning",
+      "machine learning for business professionals",
+      "introduction to machine learning",
+      "structuring machine learning projects",
+      "machine learning with python",
+      "machine learning foundations: a case study approach",
+      "applied machine learning in python",
+      "machine learning for all"
+    ],
+    "branch_id":"BR19",
+    "academic_branch":"Environmental Engineering",
+    "learning_interests":[
+      "Cloud Computing",
+      "Software Engineering"
+    ],
+    "learning_goal":"Career transition",
+    "preferred_learning_mode":"Hands-on projects"
+  }
+]

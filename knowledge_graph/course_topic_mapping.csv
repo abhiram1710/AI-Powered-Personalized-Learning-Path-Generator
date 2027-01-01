@@ -1,0 +1,102 @@
+course_name,institution,topic_id,mapping_method,provenance
+accounting data analytics with python,university of illinois at urbana-champaign,T02,title_keyword,provisional
+accounting data analytics with python,university of illinois at urbana-champaign,T07,title_keyword,provisional
+algorithmic toolbox,university of california san diego,T03,title_keyword,provisional
+mastering data analysis in excel,duke university,T07,title_keyword,provisional
+applied data science capstone,ibm,T18,title_keyword,provisional
+introducción a la programación en python i: aprendiendo a programar con python,pontificia universidad católica de chile,T02,title_keyword,provisional
+natural language processing with attention models,deeplearning.ai,T15,title_keyword,provisional
+getting started with aws machine learning,amazon web services,T10,title_keyword,provisional
+basic statistics,university of amsterdam,T06,title_keyword,provisional
+bayesian statistics: from concept to data analysis,"university of california, santa cruz",T06,title_keyword,provisional
+bayesian statistics: from concept to data analysis,"university of california, santa cruz",T07,title_keyword,provisional
+building modern python applications on aws,amazon web services,T02,title_keyword,provisional
+c for everyone: programming fundamentals,"university of california, santa cruz",T01,title_keyword,provisional
+introdução à ciência da computação com python parte 1,universidade de são paulo,T02,title_keyword,provisional
+natural language processing with classification and vector spaces,deeplearning.ai,T15,title_keyword,provisional
+understanding clinical research: behind the statistics,university of cape town,T06,title_keyword,provisional
+computational thinking for problem solving,university of pennsylvania,T01,title_keyword,provisional
+convolutional neural networks,deeplearning.ai,T16,title_keyword,provisional
+convolutional neural networks in tensorflow,deeplearning.ai,T16,title_keyword,provisional
+convolutional neural networks in tensorflow,deeplearning.ai,T17,title_keyword,provisional
+object-oriented data structures in c++,university of illinois at urbana-champaign,T03,title_keyword,provisional
+data analysis with python,ibm,T02,title_keyword,provisional
+data analysis with python,ibm,T07,title_keyword,provisional
+data analytics for lean six sigma,university of amsterdam,T07,title_keyword,provisional
+foundations of data science: k-means clustering in python,university of london,T02,title_keyword,provisional
+foundations of data science: k-means clustering in python,university of london,T12,title_keyword,provisional
+data science methodology,ibm,T09,title_keyword,provisional
+data science math skills,duke university,T05,title_keyword,provisional
+"improving deep neural networks: hyperparameter tuning, regularization and optimization",deeplearning.ai,T13,title_keyword,provisional
+"improving deep neural networks: hyperparameter tuning, regularization and optimization",deeplearning.ai,T14,title_keyword,provisional
+introduction to data analysis using excel,rice university,T07,title_keyword,provisional
+excel fundamentals for data analysis,macquarie university,T07,title_keyword,provisional
+foundations for big data analysis with sql,cloudera,T04,title_keyword,provisional
+foundations for big data analysis with sql,cloudera,T07,title_keyword,provisional
+fundamentals of machine learning for healthcare,stanford university,T10,title_keyword,provisional
+google cloud platform big data and machine learning fundamentals,google cloud,T10,title_keyword,provisional
+how google does machine learning,google cloud,T10,title_keyword,provisional
+introduction to accounting data analytics and visualization,university of illinois at urbana-champaign,T07,title_keyword,provisional
+introduction to accounting data analytics and visualization,university of illinois at urbana-champaign,T08,title_keyword,provisional
+code yourself! an introduction to programming,the university of edinburgh,T01,title_keyword,provisional
+introduction to portfolio construction and analysis with python,edhec business school,T02,title_keyword,provisional
+introduction to statistics & data analysis in public health,imperial college london,T06,title_keyword,provisional
+introduction to statistics & data analysis in public health,imperial college london,T07,title_keyword,provisional
+"introduction to tensorflow for artificial intelligence, machine learning, and deep learning",deeplearning.ai,T14,title_keyword,provisional
+"introduction to tensorflow for artificial intelligence, machine learning, and deep learning",deeplearning.ai,T17,title_keyword,provisional
+introduction to computer programming,university of london,T01,title_keyword,provisional
+introduction to data analytics,ibm,T07,title_keyword,provisional
+"introduction to trading, machine learning & gcp",new york institute of finance,T10,title_keyword,provisional
+mathematics for machine learning: linear algebra,imperial college london,T05,title_keyword,provisional
+machine learning,stanford university,T10,title_keyword,provisional
+machine learning for business professionals,google cloud,T10,title_keyword,provisional
+introduction to machine learning,duke university,T10,title_keyword,provisional
+structuring machine learning projects,deeplearning.ai,T10,title_keyword,provisional
+machine learning with python,ibm,T02,title_keyword,provisional
+machine learning with python,ibm,T10,title_keyword,provisional
+математика и python для анализа данных,moscow institute of physics and technology,T02,title_keyword,provisional
+bayesian statistics: techniques and models,"university of california, santa cruz",T06,title_keyword,provisional
+machine learning foundations: a case study approach,university of washington,T10,title_keyword,provisional
+mathematics for machine learning: multivariate calculus,imperial college london,T05,title_keyword,provisional
+natural language processing in tensorflow,deeplearning.ai,T15,title_keyword,provisional
+natural language processing in tensorflow,deeplearning.ai,T17,title_keyword,provisional
+neural networks and deep learning,deeplearning.ai,T14,title_keyword,provisional
+mathematics for machine learning: pca,imperial college london,T05,title_keyword,provisional
+mathematics for machine learning: pca,imperial college london,T12,title_keyword,provisional
+natural language processing with probabilistic models,deeplearning.ai,T15,title_keyword,provisional
+probability and statistics: to p or not to p?,university of london,T06,title_keyword,provisional
+programming fundamentals,duke university,T01,title_keyword,provisional
+programming for everybody (getting started with python),university of michigan,T01,title_keyword,provisional
+programming for everybody (getting started with python),university of michigan,T02,title_keyword,provisional
+python basics,university of michigan,T02,title_keyword,provisional
+crash course on python,google,T02,title_keyword,provisional
+python data structures,university of michigan,T02,title_keyword,provisional
+python data structures,university of michigan,T03,title_keyword,provisional
+introduction to data science in python,university of michigan,T02,title_keyword,provisional
+introduction to data science in python,university of michigan,T09,title_keyword,provisional
+"capstone: retrieving, processing, and visualizing data with python",university of michigan,T02,title_keyword,provisional
+"capstone: retrieving, processing, and visualizing data with python",university of michigan,T18,title_keyword,provisional
+using databases with python,university of michigan,T02,title_keyword,provisional
+using databases with python,university of michigan,T04,title_keyword,provisional
+python for data science and ai,ibm,T02,title_keyword,provisional
+data visualization with python,ibm,T02,title_keyword,provisional
+data visualization with python,ibm,T08,title_keyword,provisional
+"python functions, files, and dictionaries",university of michigan,T02,title_keyword,provisional
+applied machine learning in python,university of michigan,T02,title_keyword,provisional
+applied machine learning in python,university of michigan,T10,title_keyword,provisional
+using python to access web data,university of michigan,T02,title_keyword,provisional
+using python to interact with the operating system,google,T02,title_keyword,provisional
+основы программирования на python,national research university higher school of economics,T02,title_keyword,provisional
+"applied plotting, charting & data representation in python",university of michigan,T02,title_keyword,provisional
+"applied plotting, charting & data representation in python",university of michigan,T08,title_keyword,provisional
+python programming: a concise introduction,wesleyan university,T02,title_keyword,provisional
+python and statistics for financial analysis,the hong kong university of science and technology,T02,title_keyword,provisional
+python and statistics for financial analysis,the hong kong university of science and technology,T06,title_keyword,provisional
+natural language processing with sequence models,deeplearning.ai,T15,title_keyword,provisional
+databases and sql for data science,ibm,T04,title_keyword,provisional
+sql for data science,"university of california, davis",T04,title_keyword,provisional
+summary statistics in public health,johns hopkins university,T06,title_keyword,provisional
+understanding and visualizing data with python,university of michigan,T02,title_keyword,provisional
+machine learning for all,university of london,T10,title_keyword,provisional
+mathematical thinking in computer science,university of california san diego,T03,title_keyword,provisional
+what is data science?,ibm,T09,title_keyword,provisional
