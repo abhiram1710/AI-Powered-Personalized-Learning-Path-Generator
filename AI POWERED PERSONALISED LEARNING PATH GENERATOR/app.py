@@ -241,6 +241,25 @@ def apply_ui_theme():
         [data-testid="stTabs"] button[aria-selected="true"] { color: #C7D2FE !important; border-bottom-color: var(--accent) !important; }
         [data-testid="stAlert"] { border-radius: 12px; }
         .page-kicker { color: #A5B4FC; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: .45rem; }
+        .page-kicker.workspace-heading {
+            color: #EAF2FF !important;
+            -webkit-text-fill-color: #EAF2FF !important;
+            opacity: 1 !important;
+            font-size: .82rem;
+            font-weight: 700;
+            background: none !important;
+            background-clip: border-box !important;
+            -webkit-background-clip: border-box !important;
+            text-shadow: none !important;
+            text-decoration: none !important;
+            border: 0 !important;
+            animation: none !important;
+        }
+        .page-kicker.workspace-heading::before,
+        .page-kicker.workspace-heading::after {
+            content: none !important;
+            display: none !important;
+        }
         .page-subtitle { color: var(--muted) !important; max-width: 780px; line-height: 1.65; margin-top: -.25rem; }
         .hero-panel { background: linear-gradient(115deg, #172033 0%, #1B2940 64%, #1D3150 100%); border: 1px solid #2B3A54; border-radius: 20px; padding: 1.65rem 1.8rem; margin: .4rem 0 1.35rem; box-shadow: 0 18px 40px rgba(0,0,0,.18); }
         .hero-panel p { color: #CBD5E1 !important; max-width: 720px; margin-bottom: .2rem; }
@@ -979,7 +998,7 @@ def render_overview(user, profile, path, courses, data, dynamic):
     )
     learning_goal = education_profile.get("learning_goal") or user.get("career_goal")
     with st.container(border=True):
-        st.markdown('<div class="page-kicker">YOUR LEARNING WORKSPACE</div>', unsafe_allow_html=True)
+        st.markdown('<div class="page-kicker workspace-heading">YOUR LEARNING WORKSPACE</div>', unsafe_allow_html=True)
         st.subheader(f"Welcome back, {user['full_name']}")
         st.write(f"Your current target is **{format_target_domain(card_value(target_domain))}**.")
         st.caption(f"Learning goal: {card_value(learning_goal)}")
