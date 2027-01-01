@@ -1538,7 +1538,7 @@ def dashboard(user):
         render_profile_page(user, profile)
     elif selected_view == "Learning Path":
         render_page_header(
-            "Personalized roadmap",
+            None,
             "Your learning path",
             "Follow topic prerequisites in order and update completion as you make progress.",
         )
