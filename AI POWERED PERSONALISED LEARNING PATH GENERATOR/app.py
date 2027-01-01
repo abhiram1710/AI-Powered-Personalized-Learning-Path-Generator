@@ -209,7 +209,12 @@ def apply_ui_theme():
         h1 { font-size: clamp(2rem, 3vw, 2.7rem); font-weight: 720; line-height: 1.12; }
         h2 { font-size: 1.45rem; font-weight: 680; }
         h3 { font-size: 1.08rem; font-weight: 650; }
-        p, li, label, [data-testid="stMarkdownContainer"] { color: var(--text); }
+        p:not(button p):not(a p),
+        li,
+        label,
+        [data-testid="stMarkdownContainer"]:not(button [data-testid="stMarkdownContainer"]):not(a [data-testid="stMarkdownContainer"]) {
+            color: var(--text);
+        }
         [data-testid="stCaptionContainer"] p, .muted, small { color: var(--muted) !important; }
         [data-testid="stSidebar"] { background: var(--sidebar); border-right: 1px solid var(--line); }
         [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 { color: var(--text); font-size: 1.15rem; }
@@ -228,19 +233,15 @@ def apply_ui_theme():
         [data-testid="stFormSubmitButton"] button,
         [data-testid="stLinkButton"] a {
             color: #FFFFFF !important;
-            -webkit-text-fill-color: #FFFFFF !important;
-            opacity: 1 !important;
             border-radius: 10px;
-            font-weight: 700 !important;
+            font-weight: 600 !important;
+            white-space: normal;
             transition: background .15s ease, border-color .15s ease;
         }
-        .stButton button *,
-        [data-testid="stFormSubmitButton"] button *,
-        [data-testid="stLinkButton"] a * {
-            color: #FFFFFF !important;
-            -webkit-text-fill-color: #FFFFFF !important;
-            opacity: 1 !important;
-            font-weight: 700 !important;
+        .stButton button > [data-testid="stMarkdownContainer"] p,
+        [data-testid="stFormSubmitButton"] button > [data-testid="stMarkdownContainer"] p,
+        [data-testid="stLinkButton"] a > [data-testid="stMarkdownContainer"] p {
+            font-weight: inherit !important;
         }
         .stButton button,
         [data-testid="stLinkButton"] a {
@@ -277,17 +278,10 @@ def apply_ui_theme():
         .stButton button:disabled,
         [data-testid="stFormSubmitButton"] button:disabled {
             color: #CBD5E1 !important;
-            -webkit-text-fill-color: #CBD5E1 !important;
             opacity: 1 !important;
             background: #263248 !important;
             border: 1px solid #3B4A61 !important;
             cursor: not-allowed;
-        }
-        .stButton button:disabled *,
-        [data-testid="stFormSubmitButton"] button:disabled * {
-            color: #CBD5E1 !important;
-            -webkit-text-fill-color: #CBD5E1 !important;
-            opacity: 1 !important;
         }
         [data-testid="stVerticalBlockBorderWrapper"] { background: var(--panel); border-color: var(--line) !important; border-radius: 16px !important; }
         [data-testid="stMetric"] { min-height: 116px; padding: 1rem 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 10px 28px rgba(0,0,0,.12); }
@@ -297,19 +291,15 @@ def apply_ui_theme():
         [data-testid="stProgressBar"] > div { background: #263248 !important; border-radius: 99px; }
         [data-testid="stProgressBar"] > div > div { background: linear-gradient(90deg, var(--accent), var(--accent-soft)) !important; border-radius: 99px; }
         [data-testid="stDataFrame"], [data-testid="stTable"] { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-        [data-testid="stTabs"] button,
-        [data-testid="stTabs"] button * {
+        [data-testid="stTabs"] [role="tablist"] button {
             color: #DCE7F5 !important;
-            -webkit-text-fill-color: #DCE7F5 !important;
-            opacity: 1 !important;
             font-weight: 600 !important;
         }
-        [data-testid="stTabs"] button[aria-selected="true"],
-        [data-testid="stTabs"] button[aria-selected="true"] * {
+        [data-testid="stTabs"] [role="tablist"] button[aria-selected="true"] {
             color: #FFFFFF !important;
-            -webkit-text-fill-color: #FFFFFF !important;
+            border-bottom-color: var(--accent) !important;
         }
-        [data-testid="stTabs"] button:focus-visible {
+        [data-testid="stTabs"] [role="tablist"] button:focus-visible {
             outline: 3px solid #A5B4FC !important;
             outline-offset: 2px;
         }
@@ -1053,7 +1043,8 @@ def render_educational_learning_path(user):
 
 
 def render_page_header(section, title, description):
-    st.markdown(f'<div class="page-kicker">{section}</div>', unsafe_allow_html=True)
+    if section:
+        st.markdown(f'<div class="page-kicker">{section}</div>', unsafe_allow_html=True)
     st.title(title)
     st.markdown(f'<p class="page-subtitle">{description}</p>', unsafe_allow_html=True)
 
@@ -1558,7 +1549,7 @@ def dashboard(user):
             render_account_learning_path(user, path, dynamic)
     elif selected_view == "Course Recommendations":
         render_page_header(
-            "Curated learning resources",
+            None,
             "Course recommendations",
             "Explore mapped courses and the recommendations already attached to your account.",
         )
