@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +48,39 @@ class _PostgresConnectionForTest(auth_db._PostgresConnection):
         self.connection = _PsycopgPlaceholderCheckingConnection(connection)
 
 
+class _FakePostgresUniqueViolation(Exception):
+    sqlstate = "23505"
+
+    def __init__(self, constraint_name, table_name="users"):
+        super().__init__("database detail must not reach the user")
+        self.diag = SimpleNamespace(
+            constraint_name=constraint_name,
+            table_name=table_name,
+        )
+
+
+class _RaisingPostgresConnection:
+    def __init__(self, error):
+        self.error = error
+        self.execute_count = 0
+        self.commit_count = 0
+        self.rollback_count = 0
+        self.close_count = 0
+
+    def execute(self, query, parameters=()):
+        self.execute_count += 1
+        raise self.error
+
+    def commit(self):
+        self.commit_count += 1
+
+    def rollback(self):
+        self.rollback_count += 1
+
+    def close(self):
+        self.close_count += 1
+
+
 class RegisteredDomainTests(unittest.TestCase):
     def test_password_reset_url_uses_streamlit_secret_and_rejects_missing_url(self):
         with (
@@ -74,6 +108,9 @@ class RegisteredDomainTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with (
                 patch.object(auth_db, "DB_PATH", Path(directory) / "app-test.db"),
+                patch.object(
+                    auth_db, "LEGACY_DB_PATH", Path(directory) / "missing-legacy.db"
+                ),
                 patch.object(auth_db, "database_backend", return_value="sqlite"),
             ):
                 app = AppTest.from_file(str(app_path)).run(timeout=30)
@@ -184,6 +221,9 @@ class RegisteredDomainTests(unittest.TestCase):
             database_path = Path(directory) / "learning.db"
             with (
                 patch.object(auth_db, "DB_PATH", database_path),
+                patch.object(
+                    auth_db, "LEGACY_DB_PATH", Path(directory) / "missing-legacy.db"
+                ),
                 patch.object(auth_db, "database_backend", return_value="sqlite"),
             ):
                 auth_db.init_db()
@@ -209,6 +249,7 @@ class RegisteredDomainTests(unittest.TestCase):
                     )
 
         self.assertEqual(user["preferred_domain"], "Cybersecurity")
+        self.assertGreater(user_id, 0)
         self.assertEqual(profile["preferred_domain"], "Cybersecurity")
         recommendation_data = load_recommendation_data(
             REPOSITORY_ROOT / "data"
@@ -223,6 +264,104 @@ class RegisteredDomainTests(unittest.TestCase):
         )
         self.assertIn("T30", recommendation["target_topic_ids"])
         self.assertNotIn("T10", recommendation["target_topic_ids"])
+
+    def test_duplicate_username_and_email_are_friendly_on_sqlite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with (
+                patch.object(auth_db, "DB_PATH", Path(directory) / "duplicates.db"),
+                patch.object(
+                    auth_db, "LEGACY_DB_PATH", Path(directory) / "missing-legacy.db"
+                ),
+                patch.object(auth_db, "database_backend", return_value="sqlite"),
+            ):
+                auth_db.init_db()
+                auth_db.register_user(
+                    "Original User",
+                    "existing-user",
+                    "existing@example.test",
+                    "SafePassword123",
+                    "Data Scientist",
+                    "",
+                    "",
+                    "Beginner",
+                    "Data Science",
+                )
+                with self.assertRaisesRegex(ValueError, "username is already registered"):
+                    auth_db.register_user(
+                        "Other User",
+                        "existing-user",
+                        "other@example.test",
+                        "SafePassword123",
+                        "Data Scientist",
+                        "",
+                        "",
+                        "Beginner",
+                        "Data Science",
+                    )
+                with self.assertRaisesRegex(ValueError, "email address is already registered"):
+                    auth_db.register_user(
+                        "Other User",
+                        "other-user",
+                        "existing@example.test",
+                        "SafePassword123",
+                        "Data Scientist",
+                        "",
+                        "",
+                        "Beginner",
+                        "Data Science",
+                    )
+                with auth_db.connect() as db:
+                    user_count = db.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+                    profile_count = db.execute(
+                        "SELECT COUNT(*) FROM user_profiles"
+                    ).fetchone()[0]
+
+        self.assertEqual(user_count, 1)
+        self.assertEqual(profile_count, 1)
+
+    def test_postgres_unique_violations_are_friendly_and_roll_back(self):
+        cases = (
+            ("users_username_key", "username is already registered"),
+            ("users_email_key", "email address is already registered"),
+            ("users_pkey", "account record conflicts with existing data"),
+        )
+        for constraint_name, expected_message in cases:
+            with self.subTest(constraint=constraint_name):
+                connection = _RaisingPostgresConnection(
+                    _FakePostgresUniqueViolation(constraint_name)
+                )
+                with (
+                    patch.object(
+                        auth_db, "database_backend", return_value="postgresql"
+                    ),
+                    patch.object(
+                        auth_db, "_database_url", return_value="postgresql://test"
+                    ),
+                    patch.object(
+                        auth_db, "_PostgresConnection", return_value=connection
+                    ),
+                ):
+                    with self.assertRaisesRegex(
+                        ValueError, expected_message
+                    ) as raised:
+                        auth_db.register_user(
+                            "Test User",
+                            "test-user",
+                            "test@example.test",
+                            "SafePassword123",
+                            "Data Scientist",
+                            "",
+                            "",
+                            "Beginner",
+                            "Data Science",
+                        )
+
+                self.assertNotIn("database detail", str(raised.exception))
+                self.assertNotIn(constraint_name, str(raised.exception))
+                self.assertEqual(connection.execute_count, 1)
+                self.assertEqual(connection.commit_count, 0)
+                self.assertEqual(connection.rollback_count, 1)
+                self.assertEqual(connection.close_count, 1)
 
     def test_legacy_career_goal_is_migrated_to_a_supported_domain(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -253,6 +392,9 @@ class RegisteredDomainTests(unittest.TestCase):
 
             with (
                 patch.object(auth_db, "DB_PATH", database_path),
+                patch.object(
+                    auth_db, "LEGACY_DB_PATH", Path(directory) / "missing-legacy.db"
+                ),
                 patch.object(auth_db, "database_backend", return_value="sqlite"),
             ):
                 auth_db.init_db()

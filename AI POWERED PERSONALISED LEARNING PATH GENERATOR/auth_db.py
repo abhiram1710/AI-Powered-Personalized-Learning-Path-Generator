@@ -418,6 +418,37 @@ def _password_matches(password, stored):
         return False
 
 
+def _registration_conflict_message(error):
+    generic_message = (
+        "We couldn't create your account because an account record conflicts "
+        "with existing data. Please check your details or contact support."
+    )
+    if isinstance(error, sqlite3.IntegrityError):
+        detail = str(error).casefold()
+        if "unique constraint failed:" not in detail:
+            return None
+        if "users.username" in detail:
+            return "That username is already registered. Choose a different username."
+        if "users.email" in detail:
+            return "That email address is already registered. Log in or use another email."
+        return generic_message
+
+    if getattr(error, "sqlstate", None) != "23505":
+        return None
+
+    diagnostics = getattr(error, "diag", None)
+    constraint_name = str(
+        getattr(diagnostics, "constraint_name", "") or ""
+    ).casefold()
+    table_name = str(getattr(diagnostics, "table_name", "") or "").casefold()
+    if table_name == "users" or constraint_name.startswith("users_"):
+        if "username" in constraint_name:
+            return "That username is already registered. Choose a different username."
+        if "email" in constraint_name:
+            return "That email address is already registered. Log in or use another email."
+    return generic_message
+
+
 def register_user(full_name, username, email, password, career_goal, interests, current_skills, preferred_level, preferred_domain):
     if not all(str(value).strip() for value in (full_name, username, email, password, career_goal, preferred_level, preferred_domain)):
         raise ValueError("All required registration fields must be completed.")
@@ -432,8 +463,8 @@ def register_user(full_name, username, email, password, career_goal, interests, 
         raise ValueError("Choose a supported learning domain.")
     if password != password.strip() or len(password) < 8:
         raise ValueError("Password must be at least 8 characters and must not begin or end with spaces.")
-    with connect() as db:
-        try:
+    try:
+        with connect() as db:
             if database_backend() in {"postgres", "postgresql", "supabase"}:
                 cursor = db.execute(
                     "INSERT INTO users(full_name, username, email, password_hash, career_goal, interests, current_skills, preferred_level, preferred_domain, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
@@ -446,19 +477,22 @@ def register_user(full_name, username, email, password, career_goal, interests, 
                     (full_name.strip(), username.strip(), email.strip().lower(), _password_hash(password), career_goal.strip(), interests.strip(), current_skills.strip(), preferred_level, preferred_domain, datetime.now(timezone.utc).isoformat()),
                 )
                 user_id = cursor.lastrowid
-        except sqlite3.IntegrityError as error:
-            raise ValueError("Username or email is already registered.") from error
-        db.execute(
-            "INSERT INTO user_profiles(user_id, profile_data) VALUES (?, ?)",
-            (
-                user_id,
-                json.dumps({
-                    "interests": interests,
-                    "preferred_level": preferred_level,
-                    "preferred_domain": preferred_domain,
-                }),
-            ),
-        )
+            db.execute(
+                "INSERT INTO user_profiles(user_id, profile_data) VALUES (?, ?)",
+                (
+                    user_id,
+                    json.dumps({
+                        "interests": interests,
+                        "preferred_level": preferred_level,
+                        "preferred_domain": preferred_domain,
+                    }),
+                ),
+            )
+    except Exception as error:
+        message = _registration_conflict_message(error)
+        if message is not None:
+            raise ValueError(message) from None
+        raise
     return user_id
 
 
