@@ -1,0 +1,34 @@
+topic_id,topic_name,domain,description,difficulty,learning_objectives,estimated_hours
+T01,Programming Fundamentals,Programming,"Basic programming concepts, variables, conditions and loops.",Beginner,"Write basic programs using variables, conditions and loops.",8
+T02,Python Programming,Programming,"Python syntax, functions, collections and file handling.",Beginner,Write reusable Python programs and manipulate common data structures.,12
+T03,Data Structures and Algorithms,Programming,"Common data structures, algorithms and problem-solving techniques.",Intermediate,Implement and analyze basic data structures and algorithms.,15
+T04,SQL and Databases,Data Science,"Relational databases, SQL queries and data retrieval.",Beginner,"Query, filter and aggregate structured data using SQL.",8
+T05,Mathematics for Data Science,Mathematics,"Linear algebra, calculus and mathematical foundations.",Intermediate,Apply mathematical concepts used in data science and ML.,15
+T06,Statistics and Probability,Data Science,"Descriptive statistics, probability and statistical inference.",Beginner,Analyze data using statistical and probabilistic methods.,12
+T07,Data Analysis with Python,Data Science,"Data cleaning, manipulation and exploratory analysis.",Beginner,Analyze datasets using Python and data analysis libraries.,12
+T08,Data Visualization,Data Science,"Charts, plots and visual communication of data.",Beginner,Create and interpret data visualizations.,6
+T09,Data Science Foundations,Data Science,Data science methodology and end-to-end analytical workflows.,Beginner,Describe and apply a basic data science workflow.,8
+T10,Machine Learning Foundations,AI and ML,Core machine learning concepts and learning approaches.,Intermediate,Explain supervised and unsupervised learning.,10
+T11,Supervised Learning,AI and ML,"Regression, classification and model evaluation.",Intermediate,Train and evaluate supervised learning models.,12
+T12,Unsupervised Learning,AI and ML,Clustering and dimensionality reduction.,Intermediate,Apply clustering and dimensionality reduction methods.,10
+T13,Model Evaluation and Optimization,AI and ML,"Evaluation metrics, validation and hyperparameter tuning.",Intermediate,Evaluate models and improve their performance.,10
+T14,Deep Learning Foundations,AI and ML,"Neural networks, activation functions and optimization.",Advanced,Build and explain basic neural network architectures.,15
+T15,Natural Language Processing,AI and ML,"Text processing, vector representations and NLP methods.",Advanced,Build basic NLP pipelines and text classification models.,12
+T16,Computer Vision,AI and ML,Image processing and convolutional neural networks.,Advanced,Explain and build basic image classification models.,12
+T17,TensorFlow and Model Implementation,AI and ML,Implementing and training machine learning and deep learning models.,Advanced,Build and train models using TensorFlow.,10
+T18,Applied Data Science Project,Data Science,Applying data science methods to an end-to-end project.,Advanced,Complete an analytical project from data preparation to evaluation.,15
+T19,JavaScript Programming,Web Development,"JavaScript syntax, functions, objects, asynchronous programming and DOM manipulation.",Beginner,Write JavaScript programs and implement interactive browser functionality.,12
+T20,HTML and CSS,Web Development,"Web page structure, semantic HTML, CSS styling, layouts and responsive design.",Beginner,"Build structured, styled and responsive web pages.",10
+T21,Frontend Development with React,Web Development,"React components, props, state, hooks, routing and frontend application development.",Intermediate,Build reusable interactive frontend applications using React.,15
+T22,Backend Development with Node.js,Web Development,"Server-side JavaScript, Node.js, Express and backend application architecture.",Intermediate,Build backend services and server-side applications using Node.js.,15
+T23,API Development,Web Development,"REST APIs, HTTP methods, request handling, authentication and API integration.",Intermediate,"Design, implement and test REST APIs.",10
+T24,Cloud Computing Fundamentals,Cloud Computing,"Cloud service models, deployment models, virtualization and cloud infrastructure.",Beginner,Explain cloud computing concepts and identify suitable cloud services.,8
+T25,Linux and Networking,Cloud Computing,"Linux commands, operating system basics, IP addressing, DNS and networking concepts.",Beginner,Use Linux commands and explain fundamental networking concepts.,12
+T26,Docker and Containerization,Cloud Computing,"Container concepts, Docker images, containers, Dockerfiles and container networking.",Intermediate,"Build, run and manage containerized applications using Docker.",10
+T27,Kubernetes and Orchestration,Cloud Computing,"Kubernetes architecture, pods, deployments, services and container orchestration.",Advanced,Deploy and manage containerized applications using Kubernetes.,15
+T28,Model Deployment and MLOps,AI and ML,"Model serving, deployment pipelines, monitoring, versioning and production ML workflows.",Advanced,Deploy machine learning models and understand production ML workflows.,15
+T29,Git and Version Control,Software Engineering,"Git repositories, commits, branches, merging, conflict resolution and remote repositories.",Beginner,Track code changes and collaborate using Git and remote repositories.,8
+T30,Cybersecurity Fundamentals,Cybersecurity,"Security principles, common threats, defensive controls and risk awareness.",Beginner,Explain common cybersecurity risks and basic protective controls.,8
+T31,Network Security,Cybersecurity,"Network threats, secure communication, segmentation and network defense.",Intermediate,Identify network attack surfaces and apply foundational defensive practices.,12
+T32,Identity and Access Management,Cybersecurity,"Authentication, authorization, identity providers, access control and Zero Trust.",Intermediate,Apply identity and access management concepts to protect systems and data.,10
+T33,Application Security,Cybersecurity,"Secure development, web vulnerabilities, threat modeling and application security testing.",Advanced,Identify common application vulnerabilities and perform structured security testing.,15

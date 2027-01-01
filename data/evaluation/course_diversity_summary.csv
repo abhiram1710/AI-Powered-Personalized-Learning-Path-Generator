@@ -1,0 +1,25 @@
+topic_id,topic_name,unique_courses,institutions
+T13,Model Evaluation and Optimization,1,1
+T25,Linux and Networking,1,1
+T27,Kubernetes and Orchestration,1,1
+T29,Git and Version Control,1,1
+T24,Cloud Computing Fundamentals,1,1
+T21,Frontend Development with React,1,1
+T16,Computer Vision,2,1
+T12,Unsupervised Learning,2,2
+T18,Applied Data Science Project,2,2
+T19,JavaScript Programming,2,2
+T09,Data Science Foundations,3,2
+T08,Data Visualization,3,3
+T14,Deep Learning Foundations,3,1
+T17,TensorFlow and Model Implementation,3,1
+T03,Data Structures and Algorithms,4,3
+T04,SQL and Databases,4,4
+T05,Mathematics for Data Science,4,2
+T20,HTML and CSS,4,3
+T15,Natural Language Processing,5,1
+T01,Programming Fundamentals,6,6
+T06,Statistics and Probability,8,7
+T07,Data Analysis with Python,11,9
+T10,Machine Learning Foundations,13,10
+T02,Python Programming,27,13

@@ -15,6 +15,9 @@ import time
 import shutil
 import re
 from pathlib import Path
+from urllib.parse import urlsplit
+
+from educational_path_recommendations import SUPPORTED_DOMAINS
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -171,6 +174,23 @@ def _smtp_config():
         )
 
     return config
+
+
+def _app_base_url():
+    """Read and validate the deployed app URL used in password-reset links."""
+    try:
+        secrets_base_url = st.secrets.get("APP_BASE_URL", "")
+    except Exception:
+        secrets_base_url = ""
+
+    base_url = str(os.getenv("APP_BASE_URL") or secrets_base_url).strip().rstrip("/")
+    parsed_url = urlsplit(base_url)
+    if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
+        raise RuntimeError(
+            "APP_BASE_URL must be set to the deployed app's absolute HTTP(S) URL "
+            "to enable password-reset links."
+        )
+    return base_url
 STAGE_ORDER = ["Programming", "Data", "Statistics", "Machine Learning", "Databases and Big Data", "Cloud and Tools", "Professional Skills"]
 STAGE_SKILLS = {
     "Programming": ["Python", "JavaScript", "React"],
@@ -211,7 +231,7 @@ CURATED_COURSES = [
     ("aws-skill-builder", "AWS Skill Builder", "Aws", "AWS Skill Builder", "Amazon Web Services", "Beginner", 4.8, 1, "https://skillbuilder.aws/", "Official AWS training and learning plans for cloud services and architecture.", "Self-paced", "None"),
     ("aws-docs", "AWS Documentation", "Aws", "Official documentation", "Amazon Web Services", "Beginner", 5.0, 1, "https://docs.aws.amazon.com/", "Reference documentation for AWS services, IAM, EC2, networking, and infrastructure.", "Self-paced", "None"),
     ("docker-docs", "Docker Docs: Get Started", "Docker", "Official documentation", "Docker", "Beginner", 5.0, 1, "https://docs.docker.com/get-started/", "Container fundamentals and Docker workflows for application packaging and deployment.", "Self-paced", "None"),
-    ("docker-hub", "Docker Learn", "Docker", "Docker", "Docker", "Beginner", 5.0, 1, "https://docs.docker.com/learn/", "Hands-on lessons for container images, networking, and orchestration.", "Self-paced", "None"),
+    ("docker-hub", "Play with Docker Classroom", "Docker", "Docker", "Docker", "Intermediate", 5.0, 1, "https://training.play-with-docker.com/", "Hands-on labs and tutorials for container images, networking, and Docker workflows.", "Self-paced", "Linux, Networking"),
     ("kubernetes-basics", "Kubernetes Basics", "Kubernetes", "Kubernetes", "Cloud Native Computing Foundation", "Intermediate", 4.9, 1, "https://kubernetes.io/docs/tutorials/kubernetes-basics/", "Deploy and manage containerized applications with Kubernetes.", "Self-paced", "Docker"),
     ("kubernetes-docs", "Kubernetes Documentation", "Kubernetes", "Official documentation", "Kubernetes", "Intermediate", 5.0, 1, "https://kubernetes.io/docs/home/", "Core Kubernetes concepts, API objects, workloads, and cluster operations.", "Self-paced", "Docker"),
     ("linux-foundation", "Linux Foundation Training", "Linux", "Linux Foundation", "Linux Foundation", "Beginner", 4.7, 1, "https://training.linuxfoundation.org/", "Learn Linux essentials, shell usage, file systems, and administration.", "Self-paced", "None"),
@@ -253,11 +273,45 @@ def connect():
         connection.close()
 
 
+def _backfill_preferred_domains(db):
+    db.execute("""
+        UPDATE users
+        SET preferred_domain = CASE
+            WHEN lower(career_goal) LIKE '%machine learning%'
+              OR lower(career_goal) LIKE '%artificial intelligence%'
+              OR lower(career_goal) LIKE '%ml engineer%'
+                THEN 'Artificial Intelligence and Machine Learning'
+            WHEN lower(career_goal) LIKE '%data scientist%'
+              OR lower(career_goal) LIKE '%data science%'
+                THEN 'Data Science'
+            WHEN lower(career_goal) LIKE '%data analyst%'
+              OR lower(career_goal) LIKE '%data analytics%'
+                THEN 'Data Analytics'
+            WHEN lower(career_goal) LIKE '%cybersecurity%'
+              OR lower(career_goal) LIKE '%cyber security%'
+              OR lower(career_goal) LIKE '%security analyst%'
+                THEN 'Cybersecurity'
+            WHEN lower(career_goal) LIKE '%web developer%'
+              OR lower(career_goal) LIKE '%frontend%'
+                THEN 'Web Development'
+            WHEN lower(career_goal) LIKE '%cloud engineer%'
+              OR lower(career_goal) LIKE '%cloud computing%'
+                THEN 'Cloud Computing'
+            WHEN lower(career_goal) LIKE '%software developer%'
+              OR lower(career_goal) LIKE '%software engineer%'
+              OR lower(career_goal) LIKE '%software development%'
+                THEN 'Software Development'
+            ELSE preferred_domain
+        END
+        WHERE preferred_domain IS NULL OR trim(preferred_domain) = ''
+    """)
+
+
 def init_db():
     with connect() as db:
         if database_backend() in {"postgres", "postgresql", "supabase"}:
             statements = [
-                "CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, full_name TEXT NOT NULL, username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, career_goal TEXT NOT NULL, interests TEXT NOT NULL, current_skills TEXT NOT NULL, preferred_level TEXT NOT NULL, created_at TEXT NOT NULL)",
+                "CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, full_name TEXT NOT NULL, username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, career_goal TEXT NOT NULL, interests TEXT NOT NULL, current_skills TEXT NOT NULL, preferred_level TEXT NOT NULL, preferred_domain TEXT, created_at TEXT NOT NULL)",
                 "CREATE TABLE IF NOT EXISTS user_profiles (id SERIAL PRIMARY KEY, user_id INTEGER UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE, dominant_intelligence TEXT, intelligence_score REAL, profile_data TEXT NOT NULL)",
                 "CREATE TABLE IF NOT EXISTS skill_gaps (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, skill TEXT NOT NULL, skill_key TEXT NOT NULL DEFAULT '', skill_category TEXT NOT NULL DEFAULT 'Role-specific', current_level TEXT NOT NULL, required_level TEXT NOT NULL, gap TEXT NOT NULL, priority TEXT NOT NULL)",
                 "CREATE TABLE IF NOT EXISTS course_recommendations (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, skill TEXT NOT NULL, skill_key TEXT NOT NULL DEFAULT '', course_id TEXT, course_name TEXT, institution TEXT, course_score REAL, course_status TEXT NOT NULL, topic TEXT, provider TEXT, level TEXT, rating REAL, review_count INTEGER, course_url TEXT, duration TEXT, prerequisites TEXT)",
@@ -278,10 +332,12 @@ def init_db():
             ]
             for statement in statements:
                 db.execute(statement)
+            db.execute("ALTER TABLE users ADD COLUMN preferred_domain TEXT")
+            _backfill_preferred_domains(db)
             return
 
         db.executescript("""
-        CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, full_name TEXT NOT NULL, username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, career_goal TEXT NOT NULL, interests TEXT NOT NULL, current_skills TEXT NOT NULL, preferred_level TEXT NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, full_name TEXT NOT NULL, username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, career_goal TEXT NOT NULL, interests TEXT NOT NULL, current_skills TEXT NOT NULL, preferred_level TEXT NOT NULL, preferred_domain TEXT, created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS user_profiles (id INTEGER PRIMARY KEY, user_id INTEGER UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE, dominant_intelligence TEXT, intelligence_score REAL, profile_data TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS skill_gaps (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, skill TEXT NOT NULL, skill_key TEXT NOT NULL DEFAULT '', skill_category TEXT NOT NULL DEFAULT 'Role-specific', current_level TEXT NOT NULL, required_level TEXT NOT NULL, gap TEXT NOT NULL, priority TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS course_recommendations (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, skill TEXT NOT NULL, skill_key TEXT NOT NULL DEFAULT '', course_id TEXT, course_name TEXT, institution TEXT, course_score REAL, course_status TEXT NOT NULL);
@@ -306,6 +362,7 @@ def init_db():
                 if database_backend() == "sqlite" and not isinstance(error, sqlite3.OperationalError):
                     raise
         for statement in (
+            "ALTER TABLE users ADD COLUMN preferred_domain TEXT",
             "ALTER TABLE course_recommendations ADD COLUMN topic TEXT",
             "ALTER TABLE course_recommendations ADD COLUMN provider TEXT",
             "ALTER TABLE course_recommendations ADD COLUMN level TEXT",
@@ -334,6 +391,7 @@ def init_db():
                 db.execute(statement)
             except sqlite3.OperationalError:
                 pass
+        _backfill_preferred_domains(db)
         for table in ("skill_gaps", "course_recommendations", "learning_path", "quizzes"):
             db.execute(f"UPDATE {table} SET skill_key='' WHERE skill_key IS NULL")
             for row in db.execute(f"SELECT id, skill FROM {table} WHERE skill_key='' AND skill IS NOT NULL"):
@@ -360,28 +418,47 @@ def _password_matches(password, stored):
         return False
 
 
-def register_user(full_name, username, email, password, career_goal, interests, current_skills, preferred_level):
-    if not all(str(value).strip() for value in (full_name, username, email, password, career_goal, preferred_level)):
+def register_user(full_name, username, email, password, career_goal, interests, current_skills, preferred_level, preferred_domain):
+    if not all(str(value).strip() for value in (full_name, username, email, password, career_goal, preferred_level, preferred_domain)):
         raise ValueError("All required registration fields must be completed.")
+    preferred_domain = next(
+        (
+            domain for domain in SUPPORTED_DOMAINS
+            if domain.casefold() == str(preferred_domain).strip().casefold()
+        ),
+        None,
+    )
+    if preferred_domain is None:
+        raise ValueError("Choose a supported learning domain.")
     if password != password.strip() or len(password) < 8:
         raise ValueError("Password must be at least 8 characters and must not begin or end with spaces.")
     with connect() as db:
         try:
             if database_backend() in {"postgres", "postgresql", "supabase"}:
                 cursor = db.execute(
-                    "INSERT INTO users(full_name, username, email, password_hash, career_goal, interests, current_skills, preferred_level, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
-                    (full_name.strip(), username.strip(), email.strip().lower(), _password_hash(password), career_goal.strip(), interests.strip(), current_skills.strip(), preferred_level, datetime.now(timezone.utc).isoformat()),
+                    "INSERT INTO users(full_name, username, email, password_hash, career_goal, interests, current_skills, preferred_level, preferred_domain, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                    (full_name.strip(), username.strip(), email.strip().lower(), _password_hash(password), career_goal.strip(), interests.strip(), current_skills.strip(), preferred_level, preferred_domain, datetime.now(timezone.utc).isoformat()),
                 )
                 user_id = cursor.fetchone()["id"]
             else:
                 cursor = db.execute(
-                    "INSERT INTO users(full_name, username, email, password_hash, career_goal, interests, current_skills, preferred_level, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (full_name.strip(), username.strip(), email.strip().lower(), _password_hash(password), career_goal.strip(), interests.strip(), current_skills.strip(), preferred_level, datetime.now(timezone.utc).isoformat()),
+                    "INSERT INTO users(full_name, username, email, password_hash, career_goal, interests, current_skills, preferred_level, preferred_domain, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (full_name.strip(), username.strip(), email.strip().lower(), _password_hash(password), career_goal.strip(), interests.strip(), current_skills.strip(), preferred_level, preferred_domain, datetime.now(timezone.utc).isoformat()),
                 )
                 user_id = cursor.lastrowid
         except sqlite3.IntegrityError as error:
             raise ValueError("Username or email is already registered.") from error
-        db.execute("INSERT INTO user_profiles(user_id, profile_data) VALUES (?, ?)", (user_id, json.dumps({"interests": interests, "preferred_level": preferred_level})))
+        db.execute(
+            "INSERT INTO user_profiles(user_id, profile_data) VALUES (?, ?)",
+            (
+                user_id,
+                json.dumps({
+                    "interests": interests,
+                    "preferred_level": preferred_level,
+                    "preferred_domain": preferred_domain,
+                }),
+            ),
+        )
     return user_id
 
 
@@ -411,6 +488,8 @@ def request_password_reset(identifier, ttl_seconds=900):
         if row is None:
             return None
 
+        config = _smtp_config()
+        app_base_url = _app_base_url()
         raw_token = secrets.token_urlsafe(32)
         token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
         expires_at = time.time() + ttl_seconds
@@ -429,21 +508,12 @@ def request_password_reset(identifier, ttl_seconds=900):
             (row["id"], token_hash, expires_at),
         )
 
-    config = _smtp_config()
-
     message = EmailMessage()
     message["Subject"] = "Password Reset - AI Personalized Learning Path Generator"
     message["From"] = config["from_email"] or config["username"]
     message["To"] = row["email"]
 
-    reset_link = (
-        os.getenv(
-            "APP_BASE_URL",
-            "https://ai-powered-personalized-learning-path-generator-tzgwtbiahmtgth.streamlit.app/",
-        ).rstrip("/")
-        + "/?reset_token="
-        + raw_token
-    )
+    reset_link = app_base_url + "/?reset_token=" + raw_token
 
     message.set_content(
         f"""Hello {row["full_name"] or "there"},

@@ -1,0 +1,177 @@
+learner_id,academic_branch,learning_goal,topic_id,topic_name,course_count,course_status
+L001,Mechanical Engineering,Career transition,T29,Git and Version Control,1,Available
+L002,Mechanical Engineering,Higher studies,T29,Git and Version Control,1,Available
+L003,Environmental Engineering,Higher studies,T19,JavaScript Programming,2,Available
+L003,Environmental Engineering,Higher studies,T21,Frontend Development with React,1,Available
+L004,Artificial Intelligence and Machine Learning,Skill development,T16,Computer Vision,2,Available
+L004,Artificial Intelligence and Machine Learning,Skill development,T12,Unsupervised Learning,2,Available
+L005,Aerospace Engineering,Skill development,T17,TensorFlow and Model Implementation,3,Available
+L005,Aerospace Engineering,Skill development,T15,Natural Language Processing,3,Available
+L005,Aerospace Engineering,Skill development,T16,Computer Vision,2,Available
+L006,Chemical Engineering,Skill development,T13,Model Evaluation and Optimization,1,Available
+L006,Chemical Engineering,Skill development,T14,Deep Learning Foundations,3,Available
+L006,Chemical Engineering,Skill development,T15,Natural Language Processing,3,Available
+L007,Computer Science and Engineering,Career transition,T05,Mathematics for Data Science,3,Available
+L008,Automobile Engineering,Higher studies,T29,Git and Version Control,1,Available
+L009,Information Technology,Career transition,T19,JavaScript Programming,2,Available
+L009,Information Technology,Career transition,T21,Frontend Development with React,1,Available
+L010,Mechatronics Engineering,Higher studies,T04,SQL and Databases,3,Available
+L010,Mechatronics Engineering,Higher studies,T09,Data Science Foundations,3,Available
+L011,Automobile Engineering,Career transition,T27,Kubernetes and Orchestration,1,Available
+L012,Data Science,Placement preparation,T05,Mathematics for Data Science,3,Available
+L013,Biotechnology,Career transition,T05,Mathematics for Data Science,3,Available
+L014,Biotechnology,Higher studies,T17,TensorFlow and Model Implementation,3,Available
+L014,Biotechnology,Higher studies,T16,Computer Vision,2,Available
+L014,Biotechnology,Higher studies,T12,Unsupervised Learning,2,Available
+L015,Automobile Engineering,Higher studies,T20,HTML and CSS,3,Available
+L016,Civil Engineering,Skill development,T03,Data Structures and Algorithms,3,Available
+L016,Civil Engineering,Skill development,T02,Python Programming,3,Available
+L017,Civil Engineering,Placement preparation,T05,Mathematics for Data Science,3,Available
+L018,Environmental Engineering,Career transition,T10,Machine Learning Foundations,3,Available
+L018,Environmental Engineering,Career transition,T12,Unsupervised Learning,2,Available
+L019,Mechatronics Engineering,Skill development,T10,Machine Learning Foundations,3,Available
+L019,Mechatronics Engineering,Skill development,T16,Computer Vision,2,Available
+L020,Electrical Engineering,Higher studies,T01,Programming Fundamentals,3,Available
+L021,Electrical and Electronics Engineering,Career transition,T01,Programming Fundamentals,3,Available
+L021,Electrical and Electronics Engineering,Career transition,T02,Python Programming,3,Available
+L022,Cybersecurity,Skill development,T21,Frontend Development with React,1,Available
+L023,Electrical and Electronics Engineering,Career transition,T04,SQL and Databases,3,Available
+L023,Electrical and Electronics Engineering,Career transition,T07,Data Analysis with Python,3,Available
+L023,Electrical and Electronics Engineering,Career transition,T08,Data Visualization,3,Available
+L024,Information and Communication Technology,Career transition,T14,Deep Learning Foundations,3,Available
+L024,Information and Communication Technology,Career transition,T12,Unsupervised Learning,2,Available
+L025,Robotics and Automation,Skill development,T29,Git and Version Control,1,Available
+L026,Civil Engineering,Higher studies,T06,Statistics and Probability,3,Available
+L027,Robotics and Automation,Higher studies,T03,Data Structures and Algorithms,3,Available
+L027,Robotics and Automation,Higher studies,T02,Python Programming,3,Available
+L028,Electronics and Communication Engineering,Higher studies,T03,Data Structures and Algorithms,3,Available
+L029,Agricultural Engineering,Skill development,T17,TensorFlow and Model Implementation,3,Available
+L029,Agricultural Engineering,Skill development,T16,Computer Vision,2,Available
+L030,Electrical and Electronics Engineering,Career transition,T19,JavaScript Programming,2,Available
+L030,Electrical and Electronics Engineering,Career transition,T20,HTML and CSS,3,Available
+L030,Electrical and Electronics Engineering,Career transition,T21,Frontend Development with React,1,Available
+L031,Artificial Intelligence and Machine Learning,Higher studies,T01,Programming Fundamentals,3,Available
+L031,Artificial Intelligence and Machine Learning,Higher studies,T03,Data Structures and Algorithms,3,Available
+L031,Artificial Intelligence and Machine Learning,Higher studies,T02,Python Programming,3,Available
+L032,Civil Engineering,Skill development,T25,Linux and Networking,1,Available
+L032,Civil Engineering,Skill development,T24,Cloud Computing Fundamentals,1,Available
+L032,Civil Engineering,Skill development,T27,Kubernetes and Orchestration,1,Available
+L033,Biotechnology,Higher studies,T12,Unsupervised Learning,2,Available
+L033,Biotechnology,Higher studies,T13,Model Evaluation and Optimization,1,Available
+L033,Biotechnology,Higher studies,T14,Deep Learning Foundations,3,Available
+L034,Biomedical Engineering,Skill development,T25,Linux and Networking,1,Available
+L034,Biomedical Engineering,Skill development,T24,Cloud Computing Fundamentals,1,Available
+L034,Biomedical Engineering,Skill development,T27,Kubernetes and Orchestration,1,Available
+L035,Automobile Engineering,Career transition,T29,Git and Version Control,1,Available
+L036,Mechanical Engineering,Career transition,T29,Git and Version Control,1,Available
+L037,Information and Communication Technology,Placement preparation,T17,TensorFlow and Model Implementation,3,Available
+L037,Information and Communication Technology,Placement preparation,T10,Machine Learning Foundations,3,Available
+L037,Information and Communication Technology,Placement preparation,T16,Computer Vision,2,Available
+L038,Chemical Engineering,Placement preparation,T01,Programming Fundamentals,3,Available
+L038,Chemical Engineering,Placement preparation,T03,Data Structures and Algorithms,3,Available
+L038,Chemical Engineering,Placement preparation,T02,Python Programming,3,Available
+L039,Agricultural Engineering,Career transition,T01,Programming Fundamentals,3,Available
+L039,Agricultural Engineering,Career transition,T03,Data Structures and Algorithms,3,Available
+L040,Data Science,Placement preparation,T24,Cloud Computing Fundamentals,1,Available
+L041,Electrical Engineering,Placement preparation,T05,Mathematics for Data Science,3,Available
+L042,Cybersecurity,Career transition,T10,Machine Learning Foundations,3,Available
+L042,Cybersecurity,Career transition,T14,Deep Learning Foundations,3,Available
+L043,Electrical Engineering,Career transition,T04,SQL and Databases,3,Available
+L043,Electrical Engineering,Career transition,T07,Data Analysis with Python,3,Available
+L044,Mechanical Engineering,Higher studies,T20,HTML and CSS,3,Available
+L044,Mechanical Engineering,Higher studies,T19,JavaScript Programming,2,Available
+L045,Information Technology,Skill development,T29,Git and Version Control,1,Available
+L046,Aerospace Engineering,Placement preparation,T25,Linux and Networking,1,Available
+L046,Aerospace Engineering,Placement preparation,T24,Cloud Computing Fundamentals,1,Available
+L046,Aerospace Engineering,Placement preparation,T27,Kubernetes and Orchestration,1,Available
+L047,Biomedical Engineering,Career transition,T13,Model Evaluation and Optimization,1,Available
+L047,Biomedical Engineering,Career transition,T10,Machine Learning Foundations,3,Available
+L048,Biomedical Engineering,Skill development,T03,Data Structures and Algorithms,3,Available
+L048,Biomedical Engineering,Skill development,T02,Python Programming,3,Available
+L049,Artificial Intelligence and Machine Learning,Placement preparation,T05,Mathematics for Data Science,3,Available
+L050,Electrical and Electronics Engineering,Career transition,T25,Linux and Networking,1,Available
+L050,Electrical and Electronics Engineering,Career transition,T24,Cloud Computing Fundamentals,1,Available
+L050,Electrical and Electronics Engineering,Career transition,T27,Kubernetes and Orchestration,1,Available
+L051,Information and Communication Technology,Skill development,T05,Mathematics for Data Science,3,Available
+L052,Civil Engineering,Placement preparation,T02,Python Programming,3,Available
+L053,Computer Science and Engineering,Placement preparation,T07,Data Analysis with Python,3,Available
+L054,Chemical Engineering,Higher studies,T29,Git and Version Control,1,Available
+L055,Information Technology,Higher studies,T03,Data Structures and Algorithms,3,Available
+L056,Electrical Engineering,Higher studies,T01,Programming Fundamentals,3,Available
+L056,Electrical Engineering,Higher studies,T03,Data Structures and Algorithms,3,Available
+L057,Biotechnology,Career transition,T01,Programming Fundamentals,3,Available
+L057,Biotechnology,Career transition,T02,Python Programming,3,Available
+L058,Aerospace Engineering,Placement preparation,T29,Git and Version Control,1,Available
+L059,Cybersecurity,Placement preparation,T05,Mathematics for Data Science,3,Available
+L060,Biomedical Engineering,Career transition,T01,Programming Fundamentals,3,Available
+L060,Biomedical Engineering,Career transition,T03,Data Structures and Algorithms,3,Available
+L060,Biomedical Engineering,Career transition,T02,Python Programming,3,Available
+L061,Cybersecurity,Placement preparation,T04,SQL and Databases,3,Available
+L062,Artificial Intelligence and Machine Learning,Skill development,T20,HTML and CSS,3,Available
+L062,Artificial Intelligence and Machine Learning,Skill development,T19,JavaScript Programming,2,Available
+L063,Artificial Intelligence and Machine Learning,Placement preparation,T01,Programming Fundamentals,3,Available
+L063,Artificial Intelligence and Machine Learning,Placement preparation,T03,Data Structures and Algorithms,3,Available
+L064,Aerospace Engineering,Higher studies,T06,Statistics and Probability,3,Available
+L064,Aerospace Engineering,Higher studies,T08,Data Visualization,3,Available
+L064,Aerospace Engineering,Higher studies,T09,Data Science Foundations,3,Available
+L065,Robotics and Automation,Skill development,T07,Data Analysis with Python,3,Available
+L066,Information Technology,Career transition,T24,Cloud Computing Fundamentals,1,Available
+L066,Information Technology,Career transition,T27,Kubernetes and Orchestration,1,Available
+L067,Mechatronics Engineering,Higher studies,T14,Deep Learning Foundations,3,Available
+L067,Mechatronics Engineering,Higher studies,T15,Natural Language Processing,3,Available
+L067,Mechatronics Engineering,Higher studies,T17,TensorFlow and Model Implementation,3,Available
+L068,Mechanical Engineering,Career transition,T01,Programming Fundamentals,3,Available
+L068,Mechanical Engineering,Career transition,T02,Python Programming,3,Available
+L069,Environmental Engineering,Career transition,T14,Deep Learning Foundations,3,Available
+L070,Cybersecurity,Skill development,T05,Mathematics for Data Science,3,Available
+L071,Computer Science and Engineering,Placement preparation,T05,Mathematics for Data Science,3,Available
+L072,Information and Communication Technology,Placement preparation,T01,Programming Fundamentals,3,Available
+L072,Information and Communication Technology,Placement preparation,T03,Data Structures and Algorithms,3,Available
+L073,Biotechnology,Skill development,T29,Git and Version Control,1,Available
+L074,Environmental Engineering,Higher studies,T05,Mathematics for Data Science,3,Available
+L075,Chemical Engineering,Placement preparation,T29,Git and Version Control,1,Available
+L076,Agricultural Engineering,Placement preparation,T10,Machine Learning Foundations,3,Available
+L077,Electronics and Communication Engineering,Placement preparation,T05,Mathematics for Data Science,3,Available
+L078,Automobile Engineering,Placement preparation,T25,Linux and Networking,1,Available
+L079,Robotics and Automation,Career transition,T03,Data Structures and Algorithms,3,Available
+L079,Robotics and Automation,Career transition,T02,Python Programming,3,Available
+L080,Mechatronics Engineering,Higher studies,T19,JavaScript Programming,2,Available
+L080,Mechatronics Engineering,Higher studies,T21,Frontend Development with React,1,Available
+L081,Biomedical Engineering,Skill development,T29,Git and Version Control,1,Available
+L082,Electronics and Communication Engineering,Skill development,T17,TensorFlow and Model Implementation,3,Available
+L082,Electronics and Communication Engineering,Skill development,T10,Machine Learning Foundations,3,Available
+L082,Electronics and Communication Engineering,Skill development,T15,Natural Language Processing,3,Available
+L083,Electronics and Communication Engineering,Placement preparation,T04,SQL and Databases,3,Available
+L083,Electronics and Communication Engineering,Placement preparation,T07,Data Analysis with Python,3,Available
+L083,Electronics and Communication Engineering,Placement preparation,T08,Data Visualization,3,Available
+L084,Agricultural Engineering,Skill development,T18,Applied Data Science Project,2,Available
+L084,Agricultural Engineering,Skill development,T07,Data Analysis with Python,3,Available
+L085,Information and Communication Technology,Placement preparation,T25,Linux and Networking,1,Available
+L085,Information and Communication Technology,Placement preparation,T24,Cloud Computing Fundamentals,1,Available
+L085,Information and Communication Technology,Placement preparation,T27,Kubernetes and Orchestration,1,Available
+L086,Computer Science and Engineering,Higher studies,T25,Linux and Networking,1,Available
+L086,Computer Science and Engineering,Higher studies,T24,Cloud Computing Fundamentals,1,Available
+L086,Computer Science and Engineering,Higher studies,T27,Kubernetes and Orchestration,1,Available
+L087,Chemical Engineering,Skill development,T29,Git and Version Control,1,Available
+L088,Mechatronics Engineering,Placement preparation,T06,Statistics and Probability,3,Available
+L088,Mechatronics Engineering,Placement preparation,T08,Data Visualization,3,Available
+L089,Data Science,Higher studies,T19,JavaScript Programming,2,Available
+L089,Data Science,Higher studies,T20,HTML and CSS,3,Available
+L089,Data Science,Higher studies,T21,Frontend Development with React,1,Available
+L090,Aerospace Engineering,Higher studies,T05,Mathematics for Data Science,3,Available
+L091,Agricultural Engineering,Career transition,T13,Model Evaluation and Optimization,1,Available
+L091,Agricultural Engineering,Career transition,T16,Computer Vision,2,Available
+L092,Data Science,Career transition,T05,Mathematics for Data Science,3,Available
+L093,Information Technology,Higher studies,T20,HTML and CSS,3,Available
+L093,Information Technology,Higher studies,T19,JavaScript Programming,2,Available
+L094,Electronics and Communication Engineering,Placement preparation,T05,Mathematics for Data Science,3,Available
+L095,Electrical and Electronics Engineering,Higher studies,T19,JavaScript Programming,2,Available
+L095,Electrical and Electronics Engineering,Higher studies,T20,HTML and CSS,3,Available
+L095,Electrical and Electronics Engineering,Higher studies,T21,Frontend Development with React,1,Available
+L096,Electrical Engineering,Career transition,T06,Statistics and Probability,3,Available
+L097,Environmental Engineering,Higher studies,T25,Linux and Networking,1,Available
+L098,Computer Science and Engineering,Skill development,T20,HTML and CSS,3,Available
+L099,Data Science,Career transition,T07,Data Analysis with Python,3,Available
+L099,Data Science,Career transition,T08,Data Visualization,3,Available
+L099,Data Science,Career transition,T09,Data Science Foundations,3,Available
+L100,Robotics and Automation,Career transition,T16,Computer Vision,2,Available

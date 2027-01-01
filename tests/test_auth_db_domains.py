@@ -1,0 +1,250 @@
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPOSITORY_ROOT))
+sys.path.insert(0, str(REPOSITORY_ROOT / "AI POWERED PERSONALISED LEARNING PATH GENERATOR"))
+
+import auth_db
+from educational_path_recommendations import build_learning_path, load_recommendation_data
+from streamlit.testing.v1 import AppTest
+
+
+class RegisteredDomainTests(unittest.TestCase):
+    def test_password_reset_url_uses_streamlit_secret_and_rejects_missing_url(self):
+        with (
+            patch.dict(os.environ, {"APP_BASE_URL": ""}),
+            patch.object(
+                auth_db.st,
+                "secrets",
+                {"APP_BASE_URL": "https://learning.example.streamlit.app/"},
+            ),
+        ):
+            self.assertEqual(
+                auth_db._app_base_url(),
+                "https://learning.example.streamlit.app",
+            )
+
+        with (
+            patch.dict(os.environ, {"APP_BASE_URL": ""}),
+            patch.object(auth_db.st, "secrets", {}),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "APP_BASE_URL"):
+                auth_db._app_base_url()
+
+    def test_streamlit_path_uses_registered_domain_after_login(self):
+        app_path = REPOSITORY_ROOT / "streamlit_app.py"
+        with tempfile.TemporaryDirectory() as directory:
+            with (
+                patch.object(auth_db, "DB_PATH", Path(directory) / "app-test.db"),
+                patch.object(auth_db, "database_backend", return_value="sqlite"),
+            ):
+                app = AppTest.from_file(str(app_path)).run(timeout=30)
+                fields = {
+                    "Full name": "Integration Learner",
+                    "Username": "integration-user",
+                    "Email": "integration@example.test",
+                    "Confirm password": "SafePassword123",
+                    "Career goal": "Data Scientist",
+                    "Areas of interest": "Python, model deployment",
+                    "Current skills": "Python, Statistics",
+                }
+                for label, value in fields.items():
+                    next(item for item in app.text_input if item.label == label).set_value(value)
+                next(
+                    item for item in app.text_input
+                    if item.label == "Password" and item.key is None
+                ).set_value("SafePassword123")
+                next(
+                    item for item in app.selectbox
+                    if item.label == "Preferred learning level"
+                ).select("Intermediate")
+                next(
+                    item for item in app.selectbox
+                    if item.label == "Preferred learning domain"
+                ).select("Artificial Intelligence and Machine Learning")
+                next(
+                    item for item in app.button if item.label == "Create account"
+                ).click().run(timeout=30)
+
+                next(
+                    item for item in app.text_input if item.key == "login_identifier"
+                ).set_value("integration-user")
+                next(
+                    item for item in app.text_input if item.key == "login_password"
+                ).set_value("SafePassword123")
+                next(item for item in app.button if item.label == "Login").click().run(
+                    timeout=30
+                )
+                user = app.session_state["user_record"]
+                self.assertEqual(
+                    user["preferred_domain"],
+                    "Artificial Intelligence and Machine Learning",
+                )
+
+                profile_page = next(
+                    option
+                    for option in app.radio[0].options
+                    if "My Learning Profile" in option
+                )
+                app.radio[0].set_value(profile_page).run(timeout=30)
+                next(
+                    item for item in app.selectbox if item.label == "Academic branch"
+                ).select("Computer Science and Engineering")
+                next(
+                    item for item in app.selectbox
+                    if item.label == "Current learning level"
+                ).select("Intermediate")
+                next(
+                    item for item in app.selectbox
+                    if item.label == "Preferred learning mode"
+                ).select("Hands-on projects")
+                next(
+                    item for item in app.multiselect
+                    if item.label == "Topics you want to learn in your registered domain"
+                ).select("Model Deployment and MLOps (T28)")
+                next(
+                    item for item in app.button
+                    if item.label == "Generate learning path"
+                ).click().run(timeout=30)
+
+                user_id = user["id"]
+                learner = app.session_state[f"educational_profile:{user_id}"]
+                recommendation = app.session_state[f"educational_result:{user_id}"]
+                topic_ids = [
+                    step["topic_id"] for step in recommendation["recommendations"]
+                ]
+                self.assertEqual(
+                    learner["target_domain"],
+                    "Artificial Intelligence and Machine Learning",
+                )
+                self.assertIn("T28", topic_ids)
+                self.assertNotIn("T02", topic_ids)
+                self.assertNotIn("T06", topic_ids)
+                self.assertFalse(
+                    any(
+                        item.label == "Preferred learning domain"
+                        for item in app.selectbox
+                    )
+                )
+
+                learning_path = next(
+                    option for option in app.radio[0].options
+                    if "Learning Path" in option
+                )
+                app.radio[0].set_value(learning_path).run(timeout=30)
+                self.assertFalse(app.exception)
+                self.assertTrue(app.get("link_button"))
+                self.assertTrue(
+                    any(
+                        "Difficulty:" in item.value and "Duration:" in item.value
+                        for item in app.caption
+                    )
+                )
+
+    def test_registration_and_login_preserve_the_registered_domain(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / "learning.db"
+            with (
+                patch.object(auth_db, "DB_PATH", database_path),
+                patch.object(auth_db, "database_backend", return_value="sqlite"),
+            ):
+                auth_db.init_db()
+                user_id = auth_db.register_user(
+                    "Test Learner",
+                    "domain-test",
+                    "domain-test@example.test",
+                    "SafePassword123",
+                    "Cybersecurity Analyst",
+                    "Network security",
+                    "Linux, Networking",
+                    "Beginner",
+                    "Cybersecurity",
+                )
+
+                user = auth_db.authenticate("domain-test", "SafePassword123")
+                with auth_db.connect() as db:
+                    profile = json.loads(
+                        db.execute(
+                            "SELECT profile_data FROM user_profiles WHERE user_id=?",
+                            (user_id,),
+                        ).fetchone()["profile_data"]
+                    )
+
+        self.assertEqual(user["preferred_domain"], "Cybersecurity")
+        self.assertEqual(profile["preferred_domain"], "Cybersecurity")
+        recommendation_data = load_recommendation_data(
+            REPOSITORY_ROOT / "data"
+        )
+        recommendation = build_learning_path(
+            {
+                "target_domain": user["preferred_domain"],
+                "current_level": user["preferred_level"],
+                "known_skills": user["current_skills"].split(","),
+            },
+            recommendation_data,
+        )
+        self.assertIn("T30", recommendation["target_topic_ids"])
+        self.assertNotIn("T10", recommendation["target_topic_ids"])
+
+    def test_legacy_career_goal_is_migrated_to_a_supported_domain(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / "legacy.db"
+            connection = sqlite3.connect(database_path)
+            try:
+                connection.execute(
+                    "CREATE TABLE users ("
+                    "id INTEGER PRIMARY KEY, full_name TEXT NOT NULL, "
+                    "username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL, "
+                    "password_hash TEXT NOT NULL, career_goal TEXT NOT NULL, "
+                    "interests TEXT NOT NULL, current_skills TEXT NOT NULL, "
+                    "preferred_level TEXT NOT NULL, created_at TEXT NOT NULL)"
+                )
+                connection.execute(
+                    "INSERT INTO users VALUES "
+                    "(1, 'Legacy Learner', 'legacy', 'legacy@example.test', "
+                    "'unused', 'Data Scientist', '', '', 'Beginner', '2023-01-01')"
+                )
+                connection.execute(
+                    "INSERT INTO users VALUES "
+                    "(2, 'Unmapped Learner', 'unmapped', 'unmapped@example.test', "
+                    "'unused', 'Product Manager', '', '', 'Beginner', '2023-01-01')"
+                )
+                connection.commit()
+            finally:
+                connection.close()
+
+            with (
+                patch.object(auth_db, "DB_PATH", database_path),
+                patch.object(auth_db, "database_backend", return_value="sqlite"),
+            ):
+                auth_db.init_db()
+                user = auth_db.get_user(1)
+                unmapped_user = auth_db.get_user(2)
+
+        self.assertEqual(user["preferred_domain"], "Data Science")
+        self.assertIsNone(unmapped_user["preferred_domain"])
+
+    def test_registration_rejects_an_unsupported_domain(self):
+        with self.assertRaisesRegex(ValueError, "supported learning domain"):
+            auth_db.register_user(
+                "Test Learner",
+                "invalid-domain",
+                "invalid-domain@example.test",
+                "SafePassword123",
+                "Data Analyst",
+                "",
+                "",
+                "Beginner",
+                "Unlisted domain",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

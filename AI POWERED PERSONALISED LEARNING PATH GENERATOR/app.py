@@ -1,16 +1,34 @@
 """Authenticated Streamlit dashboard for the personalized learning platform."""
 
 from pathlib import Path
+import os
 import pickle
+import sys
 
 import pandas as pd
 import streamlit as st
 
-import auth_db
-
-
 ROOT = Path(__file__).resolve().parent
+REPOSITORY_ROOT = ROOT.parent
+for import_path in (REPOSITORY_ROOT, ROOT):
+    if str(import_path) not in sys.path:
+        sys.path.insert(0, str(import_path))
+
+import auth_db
+from educational_path_recommendations import (
+    SUPPORTED_DOMAINS,
+    build_learning_path,
+    domain_topic_ids,
+    load_recommendation_data,
+)
+
+
 RAG_DIR = ROOT / "Dataset" / "Processed" / "RAG"
+configured_rag_dir = os.getenv("RAG_ASSET_DIR")
+if configured_rag_dir:
+    RAG_DIR = Path(configured_rag_dir).expanduser()
+    if not RAG_DIR.is_absolute():
+        RAG_DIR = REPOSITORY_ROOT / RAG_DIR
 PROFILE_PATH = RAG_DIR / "student_profile_agent_output.csv"
 FINAL_PATH = RAG_DIR / "final_personalized_learning_path.csv"
 GAPS_PATH = RAG_DIR / "skill_gap_agent_output.csv"
@@ -170,87 +188,80 @@ if not st.session_state.get("database_initialized"):
 def apply_ui_theme():
     st.markdown("""
     <style>
-        :root { --ink: #172554; --muted: #64748b; --line: #e2e8f0; --brand: #4f46e5; --purple: #7c3aed; --cyan: #06b6d4; --orange: #f59e0b; --green: #10b981; --soft: #f8fafc; }
-        .stApp { background: radial-gradient(circle at 85% 0%, rgba(124, 58, 237, .12), transparent 30%), linear-gradient(145deg, #f5f9ff 0%, #eff6ff 100%); }
-        header[data-testid="stHeader"] { background: rgba(245,249,255,.96); }
-        header[data-testid="stHeader"] button { color: #0f172a !important; background: transparent !important; border: 0 !important; }
-        .block-container { max-width: 1240px; padding-top: 3.5rem; padding-bottom: 3rem; overflow: visible; }
-        .stApp [data-testid="stMain"] * { color: var(--ink); }
-        .stApp [data-testid="stMain"] input, .stApp [data-testid="stMain"] textarea { color: #0f172a !important; background: #ffffff !important; border-color: #d8e3f0 !important; }
-        .stApp [data-testid="stMain"] input:focus, .stApp [data-testid="stMain"] textarea:focus { border-color: #7c3aed !important; box-shadow: 0 0 0 1px #7c3aed !important; }
-        .stApp [data-testid="stMain"] [data-testid="stTextInput"] button { color: #2563eb !important; background: #eff6ff !important; border-color: #d8e3f0 !important; }
-        .stApp [data-testid="stMain"] [data-testid="stTextInput"] > div, .stApp [data-testid="stMain"] [data-testid="stTextInput"] > div > div { background: #ffffff !important; }
-        .stApp [data-testid="stMain"] button { color: #0f172a !important; background: #eff6ff !important; border: 1px solid #c7d2fe !important; border-radius: 9px !important; }
-        .stApp [data-testid="stMain"] button:hover { color: #1e1b4b !important; background: #e0e7ff !important; border-color: #818cf8 !important; }
-        .stApp [data-testid="stMain"] button p, .stApp [data-testid="stMain"] button span { color: inherit !important; }
-        .stApp [data-testid="stMain"] button[kind="primary"] { color: #ffffff !important; background: linear-gradient(135deg, #2563eb, #7c3aed) !important; border-color: #2563eb !important; }
-        .stApp [data-testid="stMain"] button[kind="primary"] p, .stApp [data-testid="stMain"] button[kind="primary"] span { color: #ffffff !important; }
-        .stApp [data-testid="stMain"] [data-testid="stFormSubmitButton"] button { color: #ffffff !important; background: linear-gradient(135deg, #2563eb, #7c3aed) !important; }
-        .stApp [data-testid="stMain"] [data-testid="stLinkButton"] a { background: linear-gradient(135deg, #4338ca, #0891b2); color: #ffffff !important; border: 0; box-shadow: 0 5px 12px rgba(67,56,202,.2); }
-        .stApp [data-testid="stMain"] [data-testid="stLinkButton"] a:hover { background: linear-gradient(135deg, #3730a3, #0e7490); color: #ffffff !important; }
-        .stApp [data-testid="stMain"] [data-testid="stCaptionContainer"] p, .stApp [data-testid="stMain"] small { color: var(--muted) !important; }
-        .stApp [data-testid="stMain"] [data-testid="stAlert"] * { color: inherit; }
-        [data-testid="stSidebar"] { background: linear-gradient(180deg, #ffffff 0%, #f1f5ff 58%, #e8f7fa 100%); border-right: 1px solid #dbe4f0; }
-        [data-testid="stSidebar"] * { color: var(--ink); }
-        [data-testid="stSidebar"] .stRadio label { border-radius: 10px; padding: .42rem .7rem; transition: background .2s ease, transform .2s ease; }
-        [data-testid="stSidebar"] .stRadio label:hover { background: #e0e7ff; transform: translateX(2px); }
-        [data-testid="stSidebar"] .stRadio label:has(input:checked) { background: linear-gradient(135deg, #4f46e5, #7c3aed) !important; box-shadow: 0 6px 14px rgba(79,70,229,.2); }
-        [data-testid="stSidebar"] .stRadio label:has(input:checked) p, [data-testid="stSidebar"] .stRadio label:has(input:checked) span { color: #ffffff !important; font-weight: 700; }
-        [data-testid="stSidebar"] [data-testid="stRadio"] [role="radio"] { background: #ffffff !important; border-color: #94a3b8 !important; }
-        [data-testid="stSidebar"] [data-testid="stRadio"] [role="radio"][aria-checked="true"] { background: #ffffff !important; border-color: #4f46e5 !important; box-shadow: inset 0 0 0 4px #4f46e5 !important; }
-        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2, [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 { color: #312e81; }
-        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #64748b !important; }
-        [data-testid="stSidebar"] button { color: #312e81 !important; background: #ffffff !important; border-color: #c7d2fe !important; }
-        [data-baseweb="select"] > div, [data-baseweb="select"] input { background: #ffffff !important; color: #0f172a !important; border-color: #d8e3f0 !important; }
-        [data-baseweb="select"] *, [data-baseweb="select"] span { color: #0f172a !important; }
-        [role="listbox"], [role="option"], [data-baseweb="menu"] { background: #ffffff !important; color: #0f172a !important; border-color: #d8e3f0 !important; }
-        [role="option"]:hover, [role="option"][aria-selected="true"] { background: #eff6ff !important; color: #0f172a !important; }
-        [data-testid="stRadio"] label, [data-testid="stRadio"] [role="radio"] { color: #0f172a !important; }
-        [data-testid="stRadio"] [role="radio"] { background: #ffffff !important; border: 2px solid #94a3b8 !important; }
-        [data-testid="stRadio"] [role="radio"][aria-checked="true"] { background: #2563eb !important; border-color: #2563eb !important; box-shadow: inset 0 0 0 4px #ffffff !important; }
-        h1, h2, h3 { color: var(--ink); letter-spacing: 0; }
-        h1 { font-size: 2.35rem; font-weight: 800; line-height: 1.15; }
-        h2 { font-size: 1.55rem; }
-        .eyebrow { color: var(--brand); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .35rem; }
-        .muted, .card-meta { color: var(--muted); }
-        .metric-card, .info-card, .course-card, .skill-card, .journey-card, .answer-card { border: 1px solid rgba(203, 213, 225, .85); border-radius: 16px; padding: 1rem 1.1rem; background: rgba(255,255,255,.88); box-shadow: 0 10px 28px rgba(30, 41, 99, .08); margin-bottom: .9rem; }
-        .metric-card { min-height: 108px; position: relative; overflow: hidden; border-top: 4px solid var(--brand); }
-        .metric-card:nth-child(2) { border-top-color: var(--orange); }
-        .metric-card:nth-child(3) { border-top-color: var(--green); }
-        .metric-card:nth-child(4) { border-top-color: var(--cyan); }
-        .metric-card:nth-child(5) { border-top-color: var(--purple); }
-        .metric-card:after { content: ""; position: absolute; width: 72px; height: 72px; border-radius: 50%; right: -22px; bottom: -28px; background: rgba(79,70,229,.13); }
-        .metric-icon { font-size: 1.35rem; margin-bottom: .2rem; }
-        .metric-label { color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-        .metric-value { color: var(--ink); font-size: 1.8rem; font-weight: 800; margin-top: .15rem; }
-        .card-title { color: var(--ink); font-size: 1.05rem; font-weight: 800; margin-bottom: .3rem; }
-        .card-meta { font-size: .84rem; line-height: 1.6; }
-        .status-pill { color: #166534; background: #dcfce7; border-radius: 999px; display: inline-block; font-size: .72rem; font-weight: 800; padding: .25rem .6rem; margin-bottom: .35rem; }
-        .status-pill.neutral { color: #475569; background: #e2e8f0; }
-        .status-pill.priority { color: #9a3412; background: #ffedd5; }
-        .status-pill.progress { color: #075985; background: #e0f2fe; }
-        .section-rule { border: 0; height: 1px; background: linear-gradient(90deg, transparent, #c7d2fe, transparent); margin: 1.5rem 0; }
-        [data-testid="stMetric"] { border: 1px solid var(--line); border-radius: 14px; padding: .75rem 1rem; background: rgba(255,255,255,.75); }
-        div[data-testid="stProgressBar"] > div { background: #e8eef7 !important; border-radius: 999px; }
-        div[data-testid="stProgressBar"] > div > div { background: linear-gradient(90deg, #2563eb, #7c3aed) !important; border-radius: 999px; }
-        .hero-band { background: linear-gradient(120deg, #312e81, #4f46e5 52%, #0891b2); color: white; padding: 1.4rem 1.6rem; border-radius: 20px; margin: .5rem 0 1.25rem; box-shadow: 0 16px 30px rgba(49,46,129,.2); }
-        .hero-band h2, .hero-band p { color: white; margin: 0; }
-        .course-card { border-top: 4px solid #4f46e5; }
-        .course-card .card-title { font-size: 1.12rem; }
-        .course-badge { color: #3730a3; background: #e0e7ff; border-radius: 999px; display: inline-block; font-size: .7rem; font-weight: 800; padding: .22rem .55rem; text-transform: uppercase; letter-spacing: .05em; }
-        .path-card { border-left: 4px solid #818cf8; }
-        .step-badge { color: #ffffff; background: linear-gradient(135deg, #4f46e5, #0891b2); border-radius: 9px; display: inline-block; font-size: .72rem; font-weight: 800; padding: .3rem .55rem; }
-        .shell-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: .8rem; margin-bottom: 1.1rem; }
-        .shell-title { color: var(--ink); font-size: .95rem; font-weight: 800; }
-        .shell-context { color: var(--muted); font-size: .8rem; }
-        .profile-mini { background: rgba(255,255,255,.72); border: 1px solid #c7d2fe; border-radius: 13px; padding: .7rem .8rem; margin-top: 1rem; }
-        .avatar { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #ffffff !important; font-weight: 800; margin-right: .45rem; }
-        .auth-surface { border: 1px solid #dbeafe; border-radius: 20px; padding: .4rem .8rem 1rem; background: rgba(255,255,255,.74); box-shadow: 0 18px 40px rgba(79,70,229,.1); }
-        .auth-hero { border-radius: 20px; padding: 1.4rem 1.5rem; margin-bottom: 1rem; background: linear-gradient(135deg, #eef2ff, #ecfeff); border: 1px solid #c7d2fe; box-shadow: 0 14px 32px rgba(79,70,229,.08); }
-        .auth-hero h1 { margin: .25rem 0 .45rem; color: #172554 !important; }
-        .auth-hero p { margin: 0; color: #475569 !important; line-height: 1.55; }
-        [data-testid="stVerticalBlockBorderWrapper"] { border-color: #dbe4f0 !important; background: rgba(255,255,255,.62); border-radius: 16px !important; }
-        @media (max-width: 700px) { .block-container { padding: 2rem .8rem 2rem; } h1 { font-size: 1.85rem; } .metric-value { font-size: 1.5rem; } }
+        :root {
+            --canvas: #0B1120;
+            --sidebar: #111827;
+            --panel: #172033;
+            --panel-raised: #1B2940;
+            --line: #29364B;
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --accent: #6366F1;
+            --accent-soft: #38BDF8;
+            --success: #10B981;
+        }
+        html, body, [class*="css"] { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        .stApp, [data-testid="stAppViewContainer"] { background: var(--canvas); color: var(--text); }
+        header[data-testid="stHeader"] { background: rgba(11,17,32,.92); }
+        header[data-testid="stHeader"] button { color: var(--text) !important; }
+        .block-container { max-width: 1440px; padding: 2rem 2.5rem 3.5rem; }
+        h1, h2, h3, h4 { color: var(--text); letter-spacing: -.025em; }
+        h1 { font-size: clamp(2rem, 3vw, 2.7rem); font-weight: 720; line-height: 1.12; }
+        h2 { font-size: 1.45rem; font-weight: 680; }
+        h3 { font-size: 1.08rem; font-weight: 650; }
+        p, li, label, [data-testid="stMarkdownContainer"] { color: var(--text); }
+        [data-testid="stCaptionContainer"] p, .muted, small { color: var(--muted) !important; }
+        [data-testid="stSidebar"] { background: var(--sidebar); border-right: 1px solid var(--line); }
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 { color: var(--text); font-size: 1.15rem; }
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: var(--muted) !important; }
+        [data-testid="stSidebar"] .stRadio label { border: 1px solid transparent; border-radius: 10px; padding: .46rem .7rem; transition: background .15s ease, border-color .15s ease; }
+        [data-testid="stSidebar"] .stRadio label:hover { background: #1B2940; }
+        [data-testid="stSidebar"] .stRadio label:has(input:checked) { background: rgba(99,102,241,.18); border-color: rgba(129,140,248,.42); }
+        [data-testid="stSidebar"] .stRadio label:has(input:checked) p, [data-testid="stSidebar"] .stRadio label:has(input:checked) span { color: #C7D2FE !important; font-weight: 650; }
+        [data-testid="stSidebar"] [data-testid="stRadio"] [role="radio"] { display: none; }
+        input, textarea, [data-baseweb="select"] > div { color: var(--text) !important; background: var(--panel) !important; border-color: var(--line) !important; }
+        [data-baseweb="select"] *, [data-baseweb="select"] span { color: var(--text) !important; }
+        [role="listbox"], [role="option"], [data-baseweb="menu"] { color: var(--text) !important; background: var(--panel-raised) !important; border-color: var(--line) !important; }
+        [role="option"]:hover, [role="option"][aria-selected="true"] { background: #29364B !important; }
+        input:focus, textarea:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 1px var(--accent) !important; }
+        .stButton button, [data-testid="stFormSubmitButton"] button, [data-testid="stLinkButton"] a { border-radius: 10px; font-weight: 620; transition: background .15s ease, border-color .15s ease; }
+        .stButton button, [data-testid="stLinkButton"] a { color: var(--text) !important; background: var(--panel-raised) !important; border: 1px solid var(--line) !important; }
+        .stButton button:hover, [data-testid="stLinkButton"] a:hover { border-color: #64748B !important; background: #233149 !important; }
+        button[kind="primary"], [data-testid="stFormSubmitButton"] button { color: #fff !important; background: var(--accent) !important; border: 1px solid var(--accent) !important; }
+        button[kind="primary"]:hover, [data-testid="stFormSubmitButton"] button:hover { background: #5558E8 !important; }
+        [data-testid="stVerticalBlockBorderWrapper"] { background: var(--panel); border-color: var(--line) !important; border-radius: 16px !important; }
+        [data-testid="stMetric"] { min-height: 116px; padding: 1rem 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 10px 28px rgba(0,0,0,.12); }
+        [data-testid="stMetricLabel"] p { color: var(--muted) !important; font-size: .82rem; font-weight: 560; }
+        [data-testid="stMetricValue"] { color: var(--text) !important; font-weight: 720; }
+        [data-testid="stMetricDelta"] { color: var(--success) !important; }
+        [data-testid="stProgressBar"] > div { background: #263248 !important; border-radius: 99px; }
+        [data-testid="stProgressBar"] > div > div { background: linear-gradient(90deg, var(--accent), var(--accent-soft)) !important; border-radius: 99px; }
+        [data-testid="stDataFrame"], [data-testid="stTable"] { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+        [data-testid="stTabs"] button { color: var(--muted) !important; }
+        [data-testid="stTabs"] button[aria-selected="true"] { color: #C7D2FE !important; border-bottom-color: var(--accent) !important; }
+        [data-testid="stAlert"] { border-radius: 12px; }
+        .page-kicker { color: #A5B4FC; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: .45rem; }
+        .page-subtitle { color: var(--muted) !important; max-width: 780px; line-height: 1.65; margin-top: -.25rem; }
+        .hero-panel { background: linear-gradient(115deg, #172033 0%, #1B2940 64%, #1D3150 100%); border: 1px solid #2B3A54; border-radius: 20px; padding: 1.65rem 1.8rem; margin: .4rem 0 1.35rem; box-shadow: 0 18px 40px rgba(0,0,0,.18); }
+        .hero-panel p { color: #CBD5E1 !important; max-width: 720px; margin-bottom: .2rem; }
+        .section-label { color: #A5B4FC; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: .5rem 0 .55rem; }
+        .topic-card { border: 1px solid var(--line); border-radius: 15px; background: var(--panel); padding: 1rem 1.1rem; margin: .45rem 0; }
+        .topic-card.target { border-left: 3px solid var(--accent); }
+        .topic-card.prerequisite { border-left: 3px solid var(--accent-soft); }
+        .topic-meta { color: var(--muted); font-size: .84rem; line-height: 1.6; }
+        .status-chip { display: inline-block; border: 1px solid #3B4A61; background: #202D42; color: #CBD5E1; border-radius: 99px; padding: .18rem .55rem; font-size: .72rem; font-weight: 650; }
+        .status-chip.known, .status-chip.complete { color: #6EE7B7; border-color: #17684F; background: rgba(16,185,129,.12); }
+        .status-chip.current { color: #BAE6FD; border-color: #165B78; background: rgba(56,189,248,.12); }
+        .status-chip.limited { color: #FCD34D; border-color: #775B1A; background: rgba(245,158,11,.10); }
+        .course-title { color: var(--text); font-size: 1rem; font-weight: 660; line-height: 1.4; }
+        .course-meta { color: var(--muted); font-size: .82rem; line-height: 1.6; }
+        .auth-hero { background: linear-gradient(125deg, #172033, #1B2940); border: 1px solid #2B3A54; border-radius: 18px; padding: 1.5rem 1.7rem; margin-bottom: 1.2rem; }
+        .auth-hero h1 { color: var(--text) !important; }
+        .auth-hero p { color: #CBD5E1 !important; }
+        .profile-mini { background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: .8rem; margin-top: 1rem; }
+        .avatar { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff !important; font-weight: 700; margin-right: .5rem; }
+        @media (max-width: 800px) { .block-container { padding: 1.4rem 1rem 2.4rem; } .hero-panel { padding: 1.2rem; } }
+        @media (max-width: 520px) { .block-container { padding: 1rem .7rem 2rem; } h1 { font-size: 1.8rem; } [data-testid="stMetric"] { min-height: 96px; padding: .75rem; } }
     </style>
     """, unsafe_allow_html=True)
 
@@ -503,6 +514,13 @@ def auth_page():
                 ]
             )
 
+            preferred_domain = st.selectbox(
+                "Preferred learning domain",
+                SUPPORTED_DOMAINS,
+                index=None,
+                placeholder="Choose your learning domain",
+            )
+
             submitted = st.form_submit_button(
                 "Create account",
                 type="primary"
@@ -544,7 +562,8 @@ def auth_page():
                         career,
                         interests,
                         skills,
-                        level
+                        level,
+                        preferred_domain,
                     )
 
                     new_user = auth_db.get_user(user_id)
@@ -601,6 +620,34 @@ def card_value(value, fallback="Not specified"):
     return text if text and text.casefold() not in {"nan", "none"} else fallback
 
 
+def format_course_rating(value):
+    rating = pd.to_numeric(value, errors="coerce")
+    return f"{rating:.1f}" if pd.notna(rating) else card_value(value, "")
+
+
+def format_review_count(value):
+    review_count = pd.to_numeric(value, errors="coerce")
+    return f"{int(review_count):,}" if pd.notna(review_count) else card_value(value, "")
+
+
+def format_course_name(value):
+    title = card_value(value, "Course").title()
+    for source, display in (
+        ("Aws", "AWS"),
+        ("Ai ", "AI "),
+        ("Ml", "ML"),
+        ("Nlp", "NLP"),
+        ("Sql", "SQL"),
+        ("Api", "API"),
+        ("Tensorflow", "TensorFlow"),
+        ("Pytorch", "PyTorch"),
+        ("Javascript", "JavaScript"),
+        ("Mysql", "MySQL"),
+    ):
+        title = title.replace(source, display)
+    return title
+
+
 def valid_course_url(value):
     url = str(value or "").strip()
     return url if url.startswith(("https://", "http://")) else ""
@@ -625,6 +672,752 @@ def render_card(title, body, meta="", status="", card_class="info-card"):
     )
 
 
+@st.cache_resource
+def educational_recommendation_data():
+    return load_recommendation_data(REPOSITORY_ROOT / "data")
+
+
+def education_state_key(user, suffix):
+    return f"educational_{suffix}:{user['id']}"
+
+
+def format_target_domain(value):
+    acronyms = {"ai": "AI", "ml": "ML"}
+    lowercase_words = {"and", "for", "of"}
+    return " ".join(
+        acronyms.get(
+            word.casefold(),
+            word.casefold() if word.casefold() in lowercase_words else word.capitalize(),
+        )
+        for word in str(value).split()
+    )
+
+
+def render_educational_profile_form(user):
+    data = educational_recommendation_data()
+    target_domain = str(user.get("preferred_domain") or "").strip()
+    try:
+        domain_topics = set(domain_topic_ids(target_domain, data))
+    except ValueError:
+        st.error(
+            "This account does not have a registered learning domain. "
+            "The domain could not be migrated from its existing career goal."
+        )
+        return
+    topic_options = {
+        f"{topic['topic_name']} ({topic['topic_id']})": str(topic["topic_id"])
+        for topic in data.topics
+    }
+    domain_topic_options = {
+        label: topic_id
+        for label, topic_id in topic_options.items()
+        if topic_id in domain_topics
+    }
+    branches = sorted(data.branches, key=lambda row: row["academic_branch"])
+    levels = sorted({str(profile["current_level"]) for profile in data.profiles})
+    modes = sorted({str(profile["preferred_learning_mode"]) for profile in data.profiles})
+    career_goal = str(user.get("career_goal") or "").strip()
+    preferred_level = str(user.get("preferred_level") or "").strip().casefold()
+    level_index = next(
+        (index for index, value in enumerate(levels) if value.casefold() == preferred_level),
+        None,
+    )
+
+    st.markdown("### Configure your learning profile")
+    st.caption("Your profile and graph-path progress are kept in this Streamlit session. Existing account progress remains stored in the account database.")
+
+    with st.form(education_state_key(user, "profile_form")):
+        profile_columns = st.columns(2)
+        with profile_columns[0]:
+            st.markdown('<div class="section-label">Academic background</div>', unsafe_allow_html=True)
+            branch_name = st.selectbox(
+                "Academic branch",
+                [row["academic_branch"] for row in branches],
+                index=None,
+                placeholder="Choose an academic branch",
+            )
+            st.info(f"Registered domain: {format_target_domain(target_domain)}")
+            current_level = st.selectbox(
+                "Current learning level",
+                levels,
+                index=level_index,
+                placeholder="Choose your current level",
+            )
+            st.markdown('<div class="section-label">Technical skills</div>', unsafe_allow_html=True)
+            known_topic_labels = st.multiselect("Topics you already know", list(topic_options))
+            target_topic_labels = st.multiselect(
+                "Topics you want to learn in your registered domain",
+                list(domain_topic_options),
+            )
+        with profile_columns[1]:
+            st.markdown('<div class="section-label">Learning preferences</div>', unsafe_allow_html=True)
+            learning_goal = st.text_input(
+                "Learning goal",
+                value=career_goal,
+                placeholder="Prepare for a data analyst role",
+            )
+            learning_interests = st.text_input(
+                "Interests",
+                value=str(user.get("interests") or "").strip(),
+                placeholder="Data visualization, practical projects",
+            )
+            learning_mode = st.selectbox(
+                "Preferred learning mode",
+                modes,
+                index=None,
+                placeholder="Choose a learning mode",
+            )
+            weekly_hours = st.slider("Study hours available each week", min_value=1, max_value=40, value=5)
+        submitted = st.form_submit_button("Generate learning path", type="primary")
+
+    if submitted:
+        if not all((branch_name, current_level, learning_mode)):
+            st.error("Choose an academic branch, learning level, and learning mode.")
+            return
+        branch = next(row for row in branches if row["academic_branch"] == branch_name)
+        learner = {
+            "learner_id": "streamlit_learner",
+            "academic_branch": branch_name,
+            "branch_id": branch["branch_id"],
+            "target_domain": target_domain,
+            "current_level": current_level,
+            "known_skills": [
+                skill.strip()
+                for skill in str(user.get("current_skills") or "").split(",")
+                if skill.strip()
+            ],
+            "known_topic_ids": [topic_options[label] for label in known_topic_labels],
+            "target_topic_ids": [
+                domain_topic_options[label] for label in target_topic_labels
+            ],
+            "learning_goal": learning_goal.strip(),
+            "learning_interests": learning_interests.strip(),
+            "preferred_learning_mode": learning_mode,
+            "available_hours_per_week": weekly_hours,
+            "data_type": "user-provided",
+        }
+        try:
+            recommendation = build_learning_path(learner, data)
+        except ValueError as error:
+            st.error(str(error))
+        else:
+            st.session_state[education_state_key(user, "profile")] = learner
+            st.session_state[education_state_key(user, "result")] = recommendation
+            st.session_state.setdefault(education_state_key(user, "topic_progress"), {})
+            st.success("Your learning profile is ready. Open Learning Path to review your topic journey.")
+
+
+def render_educational_learning_path(user):
+    data = educational_recommendation_data()
+    topic_by_id = {str(topic["topic_id"]): topic for topic in data.topics}
+    learner = st.session_state.get(education_state_key(user, "profile"))
+    recommendation = st.session_state.get(education_state_key(user, "result"))
+    if learner is None or recommendation is None:
+        st.info("Complete your learning profile to generate a Knowledge Graph learning path.")
+        return
+
+    progress_key = education_state_key(user, "topic_progress")
+    topic_progress = st.session_state.setdefault(progress_key, {})
+    for step in recommendation["recommendations"]:
+        widget_key = f"education_status_{user['id']}_{step['topic_id']}"
+        if widget_key in st.session_state:
+            topic_progress[step["topic_id"]] = st.session_state[widget_key]
+    known_topics = set(recommendation["known_topic_ids"])
+    target_topics = set(recommendation["target_topic_ids"])
+    positions = {
+        step["topic_id"]: step["sequence"]
+        for step in recommendation["recommendations"]
+    }
+    completed_count = sum(
+        topic_progress.get(topic["topic_id"], "Not started") == "Completed"
+        for topic in recommendation["recommendations"]
+    )
+    remaining_hours = sum(
+        topic["estimated_hours"]
+        for topic in recommendation["recommendations"]
+        if topic_progress.get(topic["topic_id"], "Not started") != "Completed"
+    )
+    course_count = sum(len(topic["courses"]) for topic in recommendation["recommendations"])
+    duration = (
+        f"{remaining_hours / learner['available_hours_per_week']:.1f} weeks"
+        if learner["available_hours_per_week"] > 0
+        else "Not estimated"
+    )
+    metric_columns = st.columns(4)
+    metric_columns[0].metric("Topics to complete", len(recommendation["recommendations"]))
+    metric_columns[1].metric("Mapped course options", course_count)
+    metric_columns[2].metric("Hours remaining", f"{remaining_hours:.1f}")
+    metric_columns[3].metric("Estimated time remaining", duration)
+    st.progress(
+        completed_count / len(recommendation["recommendations"])
+        if recommendation["recommendations"] else 1.0,
+        text=f"{completed_count} of {len(recommendation['recommendations'])} topics completed",
+    )
+
+    st.markdown("#### Learner context")
+    st.caption(
+        f"{learner['academic_branch']} · {format_target_domain(learner['target_domain'])} · "
+        f"{learner['current_level']} · {learner['available_hours_per_week']} hours/week"
+    )
+    st.caption(
+        f"Goal: {learner['learning_goal'] or 'Not specified'} · "
+        f"Mode: {learner['preferred_learning_mode']}"
+    )
+    if known_topics:
+        st.markdown("#### Topics already known")
+        st.write(", ".join(
+            f"{topic_by_id[topic_id]['topic_name']} ({topic_id})"
+            for topic_id in recommendation["known_topic_ids"]
+        ))
+
+    st.markdown("#### Your learning journey")
+    st.caption("Prerequisites appear before target topics. Completion statuses are recorded only when you change them.")
+    if recommendation["unmapped_target_skills"]:
+        st.warning(
+            "Some requested target skills are not in the existing career-topic mapping: "
+            + ", ".join(recommendation["unmapped_target_skills"])
+        )
+    if not recommendation["recommendations"]:
+        st.success("All selected target topics are already known.")
+    for topic in recommendation["recommendations"]:
+        prerequisites = []
+        for prerequisite_id in topic["prerequisite_topic_ids"]:
+            prerequisite_name = topic_by_id[prerequisite_id]["topic_name"]
+            if prerequisite_id in known_topics:
+                state = "already known"
+            elif prerequisite_id in positions:
+                state = f"step {positions[prerequisite_id]}"
+            else:
+                state = "satisfied"
+            prerequisites.append(f"{prerequisite_name} ({state})")
+        topic_id = topic["topic_id"]
+        current_status = topic_progress.get(topic_id, "Not started")
+        topic_kind = "Target topic" if topic_id in target_topics else "Prerequisite"
+        course_total = len(topic["courses"])
+        availability = "No courses" if not course_total else "Limited courses" if course_total == 1 else f"{course_total} courses"
+        with st.container(border=True):
+            heading_columns = st.columns([0.76, 0.24])
+            with heading_columns[0]:
+                st.markdown(f"**{topic['sequence']:02d} · {topic['topic_name']}**")
+                st.caption(
+                    f"{topic_id} · {topic_kind} · {topic['difficulty']} · "
+                    f"{topic['estimated_hours']:g} hours · {availability}"
+                )
+                st.write(
+                    "Prerequisites: " + (", ".join(prerequisites) if prerequisites else "None")
+                )
+            with heading_columns[1]:
+                status_index = ["Not started", "In progress", "Completed"].index(current_status)
+                selected_status = st.selectbox(
+                    "Completion status",
+                    ["Not started", "In progress", "Completed"],
+                    index=status_index,
+                    key=f"education_status_{user['id']}_{topic_id}",
+                )
+                if selected_status != current_status:
+                    topic_progress[topic_id] = selected_status
+            if not topic["courses"]:
+                st.info("No mapped course is available. This topic remains in the prerequisite-ordered path.")
+            elif course_total <= 1:
+                st.markdown('<span class="status-chip limited">Limited mapped options</span>', unsafe_allow_html=True)
+            with st.expander(f"Course options · {course_total}"):
+                for rank, course in enumerate(topic["courses"], start=1):
+                    st.markdown(f"**{rank}. {format_course_name(course['name'])}**")
+                    details = [
+                        str(course.get("provider", "")).strip(),
+                        str(course.get("institution", "")).strip(),
+                    ]
+                    details = list(dict.fromkeys(value for value in details if value))
+                    rating = format_course_rating(course.get("average_rating"))
+                    reviews = format_review_count(course.get("review_count"))
+                    if rating:
+                        details.append(f"Rating {rating}")
+                    if reviews:
+                        details.append(f"{reviews} reviews")
+                    details.extend(
+                        value
+                        for value in (
+                            f"Difficulty: {course['difficulty']}"
+                            if course.get("difficulty") else "",
+                            f"Duration: {course['estimated_duration']}"
+                            if course.get("estimated_duration") else "",
+                            f"Cost: {course['cost']}"
+                            if course.get("cost") else "",
+                            f"Skills: {course['skills_covered']}"
+                            if course.get("skills_covered") else "",
+                            course.get("mapping_method", ""),
+                            course.get("provenance", ""),
+                        )
+                        if value and value != course.get("course_url", "")
+                    )
+                    st.caption(" · ".join(details))
+                    course_url = valid_course_url(course.get("course_url"))
+                    if course_url:
+                        st.link_button(
+                            f"Open course · {topic_id} · {rank}",
+                            course_url,
+                        )
+
+
+def render_page_header(section, title, description):
+    st.markdown(f'<div class="page-kicker">{section}</div>', unsafe_allow_html=True)
+    st.title(title)
+    st.markdown(f'<p class="page-subtitle">{description}</p>', unsafe_allow_html=True)
+
+
+def render_overview(user, profile, path, courses, data, dynamic):
+    render_page_header(
+        "Learning workspace",
+        "A clearer path to your next skill",
+        "Your learning activity, recommendations, and next steps in one place.",
+    )
+    education_profile = st.session_state.get(education_state_key(user, "profile"), {})
+    target_domain = (
+        education_profile.get("target_domain")
+        or profile.get("Career Goal")
+        or user.get("career_goal")
+    )
+    learning_goal = education_profile.get("learning_goal") or user.get("career_goal")
+    with st.container(border=True):
+        st.markdown('<div class="page-kicker">YOUR LEARNING WORKSPACE</div>', unsafe_allow_html=True)
+        st.subheader(f"Welcome back, {user['full_name']}")
+        st.write(f"Your current target is **{format_target_domain(card_value(target_domain))}**.")
+        st.caption(f"Learning goal: {card_value(learning_goal)}")
+
+    education_result = st.session_state.get(education_state_key(user, "result"))
+    graph_data = educational_recommendation_data()
+    topic_total = len(graph_data.topics)
+    if education_result:
+        recommended_course_count = sum(
+            len(item["courses"]) for item in education_result["recommendations"]
+        )
+        total_hours = f"{education_result['total_learning_hours']:.1f}"
+        progress_state = st.session_state.setdefault(
+            education_state_key(user, "topic_progress"), {}
+        )
+        completed_topics = sum(
+            progress_state.get(item["topic_id"], "Not started") == "Completed"
+            for item in education_result["recommendations"]
+        )
+        path_completion = (
+            f"{completed_topics / len(education_result['recommendations']) * 100:.0f}%"
+            if education_result["recommendations"] else "100%"
+        )
+    else:
+        recommended_course_count = (
+            int(courses["course_id"].nunique())
+            if not courses.empty and "course_id" in courses
+            else len(courses)
+        )
+        total_hours = "--"
+        completed_topics = 0
+        path_completion = (
+            f"{int((path['progress_status'] == 'Completed').sum()) / len(path) * 100:.0f}%"
+            if dynamic and not path.empty and "progress_status" in path else "--"
+        )
+    metrics = st.columns(4)
+    metrics[0].metric("Knowledge Graph topics", topic_total)
+    metrics[1].metric("Recommended courses", recommended_course_count)
+    metrics[2].metric("Estimated learning hours", total_hours)
+    metrics[3].metric("Learning path completion", path_completion)
+
+    summary_columns = st.columns([1, 1.4])
+    with summary_columns[0]:
+        st.markdown("#### Your profile")
+        st.write(f"**Target domain**  \n{format_target_domain(card_value(target_domain))}")
+        st.write(f"**Learning goal**  \n{card_value(learning_goal)}")
+        st.write(
+            f"**Weekly availability**  \n"
+            f"{education_profile.get('available_hours_per_week', 'Not set')} hours"
+            if education_profile else "**Weekly availability**  \nSet this in My Learning Profile"
+        )
+    with summary_columns[1]:
+        st.markdown("#### Next in your learning path")
+        if education_result and education_result["recommendations"]:
+            for topic in education_result["recommendations"][:4]:
+                st.write(
+                    f"{topic['sequence']:02d} · **{topic['topic_name']}** — "
+                    f"{topic['difficulty']}, {topic['estimated_hours']:g} hours"
+                )
+        elif dynamic and not path.empty:
+            for _, step in path.head(4).iterrows():
+                st.write(f"{int(step['sequence']):02d} · **{step['skill']}**")
+        else:
+            st.info("Configure your profile to generate a personalized learning path.")
+    if dynamic and not path.empty and "progress_status" in path:
+        complete = int((path["progress_status"] == "Completed").sum())
+        st.progress(complete / len(path), text=f"{complete} of {len(path)} account learning steps complete")
+
+
+def render_profile_page(user, profile):
+    render_page_header(
+        "Learner profile",
+        "My Learning Profile",
+        "Review your account profile and configure the inputs for the Knowledge Graph learning path.",
+    )
+    profile_columns = st.columns([1, 1.2])
+    with profile_columns[0]:
+        st.markdown("#### Account details")
+        st.write(f"**Name:** {card_value(user.get('full_name'))}")
+        st.write(f"**Email:** {card_value(user.get('email'))}")
+        st.write(f"**Career goal:** {card_value(user.get('career_goal'))}")
+        registered_domain = user.get("preferred_domain")
+        st.write(
+            "**Registered learning domain:** "
+            + (
+                format_target_domain(registered_domain)
+                if registered_domain else "Not set"
+            )
+        )
+        st.write(f"**Current skills:** {card_value(user.get('current_skills'))}")
+        st.write(f"**Interests:** {card_value(user.get('interests'))}")
+        st.write(f"**Preferred level:** {card_value(user.get('preferred_level'))}")
+        intelligence = [
+            column for column in (
+                "Linguistic", "Musical", "Bodily", "Logical Mathematical",
+                "Spatial Visualization", "Interpersonal", "Intrapersonal", "Naturalist",
+            ) if column in profile
+        ]
+        if intelligence:
+            st.markdown("#### Learning strengths")
+            st.bar_chart(
+                pd.DataFrame({
+                    "Learning strength": intelligence,
+                    "Score": [profile[column] for column in intelligence],
+                }).set_index("Learning strength"),
+                horizontal=True,
+            )
+    with profile_columns[1]:
+        with st.container(border=True):
+            render_educational_profile_form(user)
+
+
+def render_account_learning_path(user, path, dynamic):
+    if dynamic and not path.empty:
+        st.caption("This account learning path retains its existing database-backed progress.")
+        for _, step in path.iterrows():
+            status_options = ["Not Started", "In Progress", "Completed"]
+            current_status = step.get("progress_status", "Not Started")
+            with st.container(border=True):
+                st.markdown(f"**{int(step['sequence']):02d} · {step['skill']}**")
+                st.caption(
+                    f"{card_value(step.get('stage', step.get('skill_category', 'Learning stage')))}"
+                    f" · Priority: {card_value(step.get('priority', 'Recommended'))}"
+                )
+                linked_course = str(step.get("course_name", "") or "").strip()
+                st.write(f"Recommended course: {linked_course}" if linked_course else "No course linked")
+                course_url = valid_course_url(step.get("course_url"))
+                if course_url:
+                    st.link_button("Open course", course_url)
+                status = st.selectbox(
+                    "Completion status",
+                    status_options,
+                    index=status_options.index(current_status) if current_status in status_options else 0,
+                    key=f"account_path_status_{user['id']}_{step['id']}",
+                )
+            if status != step["progress_status"]:
+                auth_db.update_progress(user["id"], step["id"], status)
+                invalidate_user_data(user["id"])
+                st.rerun()
+    elif not path.empty:
+        st.dataframe(path, width="stretch", hide_index=True)
+    else:
+        st.info("No account learning path is available yet.")
+
+
+def render_course_cards(rows, user_id, key_prefix, limit=6):
+    if not rows:
+        st.info("No course records match these filters.")
+        return
+    columns = st.columns(2)
+    for index, course in enumerate(rows[:limit]):
+        with columns[index % 2]:
+            with st.container(border=True):
+                st.markdown(
+                    f"**{format_course_name(course.get('name', course.get('course_name', 'Course')))}**"
+                )
+                metadata = [
+                    course.get("institution", course.get("provider", "")),
+                    course.get("topic_name", course.get("topic", course.get("skill", ""))),
+                ]
+                rating = format_course_rating(
+                    course.get("average_rating", course.get("rating"))
+                )
+                reviews = format_review_count(course.get("review_count"))
+                difficulty = card_value(course.get("difficulty", course.get("level")), "")
+                hours = card_value(course.get("estimated_hours"), "")
+                if rating:
+                    metadata.append(f"Rating {rating}")
+                if reviews:
+                    metadata.append(f"{reviews} reviews")
+                if difficulty:
+                    metadata.append(difficulty)
+                if hours:
+                    metadata.append(f"{hours} hours")
+                st.caption(" · ".join(value for value in metadata if value))
+                provenance = course.get("provenance", "")
+                mapping_method = course.get("mapping_method", "")
+                if provenance or mapping_method:
+                    st.caption("Mapping: " + " · ".join(value for value in (mapping_method, provenance) if value))
+                description = course.get("description", "")
+                if description:
+                    st.write(description)
+                course_url = valid_course_url(course.get("course_url"))
+                if course_url:
+                    st.link_button(
+                        f"Open course · {key_prefix} · {index + 1}",
+                        course_url,
+                    )
+
+
+def render_educational_courses(user):
+    data = educational_recommendation_data()
+    recommendation = st.session_state.get(education_state_key(user, "result"))
+    if recommendation:
+        rows = [
+            {**course, "topic_name": topic["topic_name"]}
+            for topic in recommendation["recommendations"]
+            for course in topic["courses"]
+        ]
+        st.caption("Course options for your generated path, sourced from the expanded educational mapping.")
+    else:
+        rows = list(data.mapped_courses)
+        st.caption("Browse the expanded educational course-topic mapping. No course URLs are available in this export.")
+    courses = pd.DataFrame(rows)
+    if courses.empty:
+        st.info("Generate a learning path or inspect the course mapping after choosing a topic.")
+        return
+    filter_columns = st.columns([1.2, 1, 1])
+    topic_values = ["All topics"] + sorted(courses["topic_name"].dropna().unique().tolist())
+    with filter_columns[0]:
+        selected_topic = st.selectbox("Topic", topic_values, key=f"course_topic_{user['id']}")
+    with filter_columns[1]:
+        sort_by = st.selectbox("Sort courses by", ["Rating", "Review count", "Course name"], key=f"course_sort_{user['id']}")
+    with filter_columns[2]:
+        minimum_rating = st.slider("Minimum rating", 0.0, 5.0, 0.0, 0.1, key=f"course_rating_{user['id']}")
+    if selected_topic != "All topics":
+        courses = courses[courses["topic_name"] == selected_topic]
+    ratings = pd.to_numeric(courses.get("average_rating", pd.Series(dtype=float)), errors="coerce")
+    if minimum_rating:
+        courses = courses.loc[ratings >= minimum_rating]
+    if sort_by == "Rating":
+        courses = courses.assign(_sort_rating=pd.to_numeric(courses["average_rating"], errors="coerce")).sort_values(
+            ["_sort_rating", "review_count"], ascending=[False, False], na_position="last"
+        )
+    elif sort_by == "Review count":
+        courses = courses.assign(_sort_reviews=pd.to_numeric(courses["review_count"], errors="coerce")).sort_values(
+            "_sort_reviews", ascending=False, na_position="last"
+        )
+    else:
+        courses = courses.sort_values("name", key=lambda values: values.str.casefold())
+    st.caption(f"{len(courses)} mapped course-topic records")
+    render_course_cards(courses.head(6).to_dict("records"), user["id"], "mapped_course")
+    with st.expander("View all filtered course records"):
+        display_columns = [
+            column for column in (
+                "name", "institution", "topic_id", "topic_name", "average_rating",
+                "review_count", "difficulty", "estimated_hours", "provenance",
+            ) if column in courses
+        ]
+        st.dataframe(courses[display_columns], width="stretch", hide_index=True)
+
+
+def render_legacy_courses(user, courses, path, dynamic):
+    if courses.empty:
+        st.info("No existing account course recommendations are available.")
+        return
+    available = courses.copy()
+    if "course_url" in available:
+        available["display_url"] = available["course_url"].map(valid_course_url)
+    columns = st.columns(2)
+    for index, (_, course) in enumerate(available.head(8).iterrows()):
+        with columns[index % 2]:
+            with st.container(border=True):
+                st.markdown(f"**{card_value(course.get('course_name'), 'Recommended course')}**")
+                st.caption(
+                    " · ".join(value for value in (
+                        card_value(course.get("provider"), ""),
+                        card_value(course.get("institution"), ""),
+                        card_value(course.get("skill", course.get("topic")), ""),
+                    ) if value)
+                )
+                details = []
+                for label, field in (("Rating", "rating"), ("Reviews", "review_count"), ("Level", "level"), ("Duration", "duration")):
+                    value = (
+                        format_review_count(course.get(field))
+                        if field == "review_count"
+                        else card_value(course.get(field), "")
+                    )
+                    if value:
+                        details.append(f"{label}: {value}")
+                if details:
+                    st.caption(" · ".join(details))
+                url = course.get("display_url", "")
+                if url:
+                    st.link_button(f"Open course · {index + 1}", url)
+                if dynamic and str(course.get("course_status", "")) != "Completed" and "course_id" in path:
+                    matching = path[path["course_id"] == course.get("course_id")]
+                    if not matching.empty and st.button("Mark completed", key=f"legacy_complete_{user['id']}_{index}"):
+                        auth_db.update_progress(user["id"], matching.iloc[0]["id"], "Completed")
+                        invalidate_user_data(user["id"])
+                        st.rerun()
+
+
+def render_career_insights(user, gaps, path):
+    render_page_header(
+        "Career insights",
+        "Evidence and skill gaps",
+        "Review your existing skill analysis and query the platform's retrieved career knowledge.",
+    )
+    skills_tab, knowledge_tab = st.tabs(["Skill analysis", "Career knowledge"])
+    with skills_tab:
+        if gaps.empty:
+            st.info("No skill-gap analysis is available for this account yet.")
+        else:
+            if "gap" in gaps:
+                gap_count = int((gaps["gap"] == "Gap").sum())
+                st.metric("Skills identified for development", gap_count)
+            for _, skill in gaps.iterrows():
+                with st.container(border=True):
+                    st.markdown(f"**{card_value(skill.get('skill', skill.get('Skill', 'Skill')))}**")
+                    st.caption(
+                        f"Current: {card_value(skill.get('current_level', skill.get('proficiency')))} · "
+                        f"Target: {card_value(skill.get('target_level') or skill.get('required_level') or skill.get('target'))} · "
+                        f"Priority: {card_value(skill.get('priority'))}"
+                    )
+                    st.write(card_value(skill.get("recommendation", skill.get("suggestion", "No additional detail is available."))))
+    with knowledge_tab:
+        st.info("The career RAG corpus has limited technical coverage. Retrieved passages and generated guidance are not verified career recommendations.")
+        question = st.text_input(
+            "Ask about career or learning context",
+            placeholder="What does the knowledge base say about this learning goal?",
+            key="career_insights_question",
+        )
+        if st.button("Search career knowledge", type="primary", key="career_insights_search"):
+            if not question.strip():
+                st.warning("Enter a question to search the existing corpus.")
+            else:
+                results = rag_search(question.strip(), user)
+                st.session_state.career_insights_results = results
+                st.session_state.career_insights_answer = grounded_answer(question.strip(), results, path, user)
+        answer = st.session_state.get("career_insights_answer")
+        results = st.session_state.get("career_insights_results", [])
+        if answer:
+            with st.container(border=True):
+                st.markdown("#### Generated response")
+                st.write(answer)
+            if results:
+                with st.expander("Retrieved information and sources"):
+                    for result in results:
+                        if "error" in result:
+                            st.error(result["error"])
+                        else:
+                            st.caption(
+                                f"{result.get('source', 'Knowledge base')} · "
+                                f"retrieval score {result.get('score', 0):.3f}"
+                            )
+                            st.write(result["content"])
+
+
+def render_progress_tracking(user, path, dynamic):
+    render_page_header(
+        "Progress tracking",
+        "Progress you have recorded",
+        "Completion reflects explicit status changes. Weekly hours are self-reported; no activity history is inferred.",
+    )
+    education_result = st.session_state.get(education_state_key(user, "result"))
+    education_profile = st.session_state.get(education_state_key(user, "profile"), {})
+    graph_progress = st.session_state.setdefault(education_state_key(user, "topic_progress"), {})
+    graph_rows = education_result["recommendations"] if education_result else []
+    graph_completed = sum(
+        graph_progress.get(row["topic_id"], "Not started") == "Completed"
+        for row in graph_rows
+    )
+    account_completed = int((path["progress_status"] == "Completed").sum()) if dynamic and not path.empty and "progress_status" in path else 0
+    account_total = len(path) if dynamic else 0
+    metrics = st.columns(4)
+    metrics[0].metric("Completed graph topics", f"{graph_completed}/{len(graph_rows)}" if graph_rows else "--")
+    metrics[1].metric("Completed account steps", f"{account_completed}/{account_total}" if account_total else "--")
+    metrics[2].metric(
+        "Estimated graph hours remaining",
+        f"{sum(row['estimated_hours'] for row in graph_rows if graph_progress.get(row['topic_id'], 'Not started') != 'Completed'):.1f}"
+        if graph_rows else "--",
+    )
+    weekly_goal = education_profile.get("available_hours_per_week")
+    logged_key = education_state_key(user, "weekly_hours_logged")
+    hours_logged = st.session_state.get(logged_key, 0.0)
+    weekly_hours_metric = metrics[3].empty()
+    weekly_hours_metric.metric("Study hours logged this week", f"{hours_logged:g}")
+
+    if graph_rows:
+        statuses = ["Completed", "In progress", "Not started"]
+        counts = [
+            sum(graph_progress.get(row["topic_id"], "Not started") == status for row in graph_rows)
+            for status in statuses
+        ]
+        st.markdown("#### Knowledge Graph path")
+        st.bar_chart(
+            pd.DataFrame({"Topics": counts}, index=statuses),
+            horizontal=True,
+        )
+        completed_topics = [
+            row["topic_name"] for row in graph_rows
+            if graph_progress.get(row["topic_id"], "Not started") == "Completed"
+        ]
+        st.write("**Completed topics:** " + (", ".join(completed_topics) if completed_topics else "None recorded yet"))
+        remaining_topics = [
+            row["topic_name"] for row in graph_rows
+            if graph_progress.get(row["topic_id"], "Not started") != "Completed"
+        ]
+        st.write("**Remaining topics:** " + (", ".join(remaining_topics) if remaining_topics else "None"))
+    elif not dynamic or path.empty:
+        st.info("No completion data is recorded yet. Set up a profile and mark topics complete to begin.")
+
+    if weekly_goal:
+        with st.form(education_state_key(user, "weekly_hours_form")):
+            entered_hours = st.number_input(
+                "Hours studied this week (self-reported)",
+                min_value=0.0,
+                max_value=100.0,
+                value=float(hours_logged),
+                step=0.5,
+            )
+            submitted = st.form_submit_button("Save this week's hours")
+        if submitted:
+            st.session_state[logged_key] = entered_hours
+            hours_logged = entered_hours
+            weekly_hours_metric.metric("Study hours logged this week", f"{hours_logged:g}")
+            st.success("Weekly study hours updated for this session.")
+        st.caption(f"Planned availability: {weekly_goal} hours per week. Weekly history is not stored.")
+        st.progress(
+            min(float(hours_logged) / float(weekly_goal), 1.0),
+            text=f"{hours_logged:g} of {weekly_goal} planned weekly hours logged",
+        )
+    else:
+        st.info("Set weekly availability in My Learning Profile to compare against your self-reported study hours.")
+
+
+def render_about_project():
+    render_page_header(
+        "About this project",
+        "A learning platform with explicit data boundaries",
+        "The existing authenticated dashboard is extended with an exported-data Knowledge Graph recommender.",
+    )
+    columns = st.columns(2)
+    with columns[0]:
+        st.markdown("#### Educational recommendation layer")
+        st.write("Registration stores the learner's preferred domain. The Educational Path reuses it after login, ranks verified resources using learner preferences, and orders topics using the exported prerequisite graph.")
+        st.markdown("#### Knowledge Graph")
+        st.write("The graph export contains 33 topic nodes and 47 prerequisite edges. Its course-topic mapping includes the verified resource catalogue.")
+    with columns[1]:
+        st.markdown("#### Existing platform")
+        st.write("The authenticated dashboard continues to provide skill analysis, account learning plans, quizzes, course recommendations, and progress updates.")
+        st.markdown("#### RAG boundary")
+        st.write("The existing career RAG assistant retrieves from its current corpus. Its coverage is limited and its output is not presented as verified career advice.")
+    st.markdown("#### Recommendation workflow")
+    st.write("Registered domain + learner profile → domain-scoped target topics → unmet prerequisite closure → stable topological order → preference-ranked mapped and verified resources → estimated topic hours and completion time.")
+
+
 def dashboard(user):
     if user.get("id") == 0:
         profile, path, gaps, courses = sample_dashboard()
@@ -633,151 +1426,67 @@ def dashboard(user):
     else:
         profile, path, gaps, courses, data = user_dashboard(user)
         dynamic = True
-    student_name = profile.get('Student', user['full_name'])
-    career_goal = profile.get('Career Goal', profile.get('Job Profession', 'Not specified'))
-    st.markdown(f'<div class="hero-band"><div class="eyebrow" style="color:#c7d2fe">AI LEARNING PATH</div><h2>Welcome back, {student_name} 👋</h2><p>Your personalised learning journey toward <strong>{card_value(career_goal)}</strong>.</p></div>', unsafe_allow_html=True)
-    st.caption(f"Interests: {card_value(profile.get('Interests', 'Project reference profile'))}")
-    if dynamic:
-        available = int(courses["course_status"].isin(["Course Available", "Recommended"]).sum()) if "course_status" in courses else 0
-    else:
-        available = int((path["Course Status"] == "Course Available").sum()) if "Course Status" in path else 0
-    total = len(path)
-    completed = int((path["progress_status"] == "Completed").sum()) if dynamic and "progress_status" in path else 0
     quiz_results = data.get("quiz_results", [])
-    quiz_score = "--"
-    if quiz_results:
-        quiz_score = f"{sum(float(result.get('percentage', 0)) for result in quiz_results) / len(quiz_results):.0f}%"
-    gaps_for_metric = gaps.get("gap", pd.Series(dtype=str))
-    skills_to_improve = int((gaps_for_metric == "Gap").sum()) if not gaps.empty else 0
-    completed_courses = int((courses.get("course_status", pd.Series(dtype=str)) == "Completed").sum()) if not courses.empty else 0
-    metric_data = [("Overall progress", f"{completed}/{total}", "◒"), ("Skills to improve", skills_to_improve, "◈"), ("Available courses", available, "▣"), ("Quiz score", quiz_score, "★"), ("Completed courses", completed_courses, "✓")]
-    metric_columns = st.columns(5)
-    for column, (label, value, icon) in zip(metric_columns, metric_data):
-        with column:
-            st.markdown(f'<div class="metric-card"><div class="metric-icon">{icon}</div><div class="metric-label">{label}</div><div class="metric-value">{value}</div></div>', unsafe_allow_html=True)
-    st.progress(completed / total if total else 0, text=f"{completed} of {total} steps completed")
-    st.markdown('<div class="section-rule"></div><div class="eyebrow">The plan at a glance</div><h2>Your Learning Journey</h2>', unsafe_allow_html=True)
-    st.caption("Follow each step in sequence, practise the skill, and mark your progress as you grow.")
-
-    nav_items = ["⌂  Dashboard", "◈  Skill Analysis", "▣  Courses", "➜  Learning Path", "✓  Quiz", "◒  Progress", "✦  RAG Assistant", "●  Profile"]
-    selected_view = st.sidebar.radio("Workspace", nav_items, key="selected_view")
+    nav_items = [
+        "⌂  Overview",
+        "◎  My Learning Profile",
+        "↗  Learning Path",
+        "▣  Course Recommendations",
+        "◈  Career Insights",
+        "◴  Progress Tracking",
+        "ⓘ  About Project",
+        "✓  Quizzes",
+    ]
+    with st.sidebar:
+        st.markdown("## Learning Studio")
+        st.caption("Personalized learning workspace")
+        selected_view = st.radio("Navigate", nav_items, key="selected_view")
+        st.divider()
+        st.markdown(f"**{user['full_name']}**")
+        st.caption(card_value(user.get("career_goal"), "Learner"))
+        if st.button("Log out", width="stretch"):
+            st.session_state.clear()
+            st.rerun()
     selected_view = selected_view.split("  ", 1)[-1]
-    st.markdown(f'<div class="shell-header"><div><div class="shell-title">AI-Powered Personalised Learning</div><div class="shell-context">{selected_view} workspace</div></div><div class="shell-context">{card_value(career_goal)}</div></div>', unsafe_allow_html=True)
-    if selected_view in {"Dashboard", "Profile"}:
-        st.subheader("Your profile")
-        left, right = st.columns([1, 2])
-        with left:
-            profile_lines = []
-            profile_keys = ("Student", "Student ID", "Career Goal", "Interests", "Current Skills", "Completed Skills", "Learning Progress", "Job Profession", "Dominant Intelligence", "Intelligence Score")
-            if dynamic:
-                profile_keys = profile_keys[:2] + ("Email",) + profile_keys[2:]
-                profile["Email"] = user.get("email", "")
-            for key in profile_keys:
-                if key in profile:
-                    profile_lines.append(f"<div class=\"card-meta\"><strong>{key}</strong><br>{card_value(profile[key])}</div>")
-            render_card("Personal learning profile", "".join(profile_lines), status="Active learner" if dynamic else "Sample profile")
-        with right:
-            intelligence = [column for column in ("Linguistic", "Musical", "Bodily", "Logical Mathematical", "Spatial Visualization", "Interpersonal", "Intrapersonal", "Naturalist") if column in profile]
-            if intelligence:
-                st.markdown('<div class="card-title">Learning strengths</div>', unsafe_allow_html=True)
-                st.bar_chart(pd.DataFrame({"Intelligence": intelligence, "Score": [profile[column] for column in intelligence]}).set_index("Intelligence"), horizontal=True)
-            else:
-                render_card("Learning level", card_value(user.get("preferred_level", "Not specified")), "Your recommended path is tailored to this level.")
-    if selected_view == "Skill Analysis":
-        if dynamic and not gaps.empty:
-            gaps = gaps.assign(status=gaps["skill"].map(dict(zip(path["skill"], path["progress_status"]))))
-            gaps["gap"] = gaps["status"].map(lambda status: "No Gap" if status == "Completed" else "Gap")
-        gap_count = int((gaps.get("gap", pd.Series(dtype=str)) == "Gap").sum())
-        st.metric("Skills to strengthen", gap_count)
-        if gaps.empty:
-            st.info("No skill analysis is available yet.")
-        else:
-            skill_columns = st.columns(2)
-            for index, (_, skill) in enumerate(gaps.iterrows()):
-                skill_name = card_value(skill.get("skill", skill.get("Skill", "Skill")))
-                current = card_value(skill.get("current_level", skill.get("proficiency", skill.get("status", "In progress"))))
-                target = card_value(skill.get("target_level", skill.get("target", "Not specified")))
-                gap_status = card_value(skill.get("gap", "Gap"))
-                priority = card_value(skill.get("priority", "Recommended"))
-                recommendation = card_value(skill.get("recommendation", skill.get("suggestion", "Practise this skill through the recommended learning path.")))
-                with skill_columns[index % 2]:
-                    render_card(skill_name, f'<div class="card-meta"><strong>Current:</strong> {current} &nbsp; <strong>Target:</strong> {target}<br><strong>Gap:</strong> {gap_status} &nbsp; <strong>Priority:</strong> {priority}<br>{recommendation}</div>', status=priority)
-    if selected_view == "Courses":
-        if dynamic and not path.empty:
-            available_courses = courses.copy() if not courses.empty else pd.DataFrame()
-            available_courses["display_url"] = available_courses.get("course_url", pd.Series(dtype=str)).map(valid_course_url)
-            available_courses = available_courses[available_courses["display_url"] != ""]
-            if available_courses.empty:
-                st.info("No course recommendations are available yet.")
-            if not available_courses.empty:
-                course_columns = st.columns(2)
-                for index, (_, course) in enumerate(available_courses.iterrows()):
-                    status = card_value(course.get("course_status", "Course Available"))
-                    title = card_value(course.get("course_name", "Recommended course"))
-                    skill_name = card_value(course.get("skill", course.get("skill_key", "Skill")))
-                    course_details = [f"<strong>Skill:</strong> {skill_name}"]
-                    for label, field in (("Provider", "provider"), ("Level", "level"), ("Rating", "rating"), ("Duration", "duration")):
-                        value = str(course.get(field, "") or "").strip()
-                        if value and value.casefold() not in {"nan", "none"}:
-                            course_details.append(f"<strong>{label}:</strong> {value}")
-                    details = f'<div class="card-meta">{"<br>".join(course_details)}</div>'
-                    with course_columns[index % 2]:
-                        description = str(course.get("description", "") or "").strip()
-                        render_card(title, f'<div class="course-badge">{skill_name}</div>{details}', status=status, meta=description, card_class="course-card")
-                        st.link_button("Open Course", course["display_url"], use_container_width=True)
-                        matching_steps = path[path["course_id"] == course.get("course_id")] if "course_id" in path else pd.DataFrame()
-                        if not matching_steps.empty and status != "Completed":
-                            step_id = matching_steps.iloc[0]["id"]
-                            if st.button("Mark completed", key=f"complete_course_{step_id}", use_container_width=True):
-                                auth_db.update_progress(user["id"], step_id, "Completed")
-                                invalidate_user_data(user["id"])
-                                st.rerun()
-        else:
-            if courses.empty:
-                st.info("No course recommendations are available yet.")
-            else:
-                st.dataframe(courses, width="stretch", hide_index=True)
-        if dynamic and courses.empty: st.info("No course recommendations are available yet.")
-    if selected_view == "Learning Path":
-        if dynamic and not path.empty:
-            st.markdown('<div class="eyebrow">Roadmap</div><h2>Your Learning Path</h2>', unsafe_allow_html=True)
-            st.caption("Move through the sequence at your own pace. Changes are saved automatically.")
-            for _, step in path.iterrows():
-                status_options = ["Not Started", "In Progress", "Completed"]
-                current_status = step.get("progress_status", "Not Started")
-                with st.container(border=True):
-                    st.markdown(f'<div class="step-badge">STEP {int(step["sequence"]):02d}</div><h3>{step["skill"]}</h3>', unsafe_allow_html=True)
-                    st.caption(f"{card_value(step.get('stage', step.get('skill_category', 'Learning stage')))} · Priority: {card_value(step.get('priority', 'Recommended'))}")
-                    linked_course = str(step.get("course_name", "") or "").strip()
-                    course_url = valid_course_url(step.get("course_url"))
-                    status_class = " neutral" if current_status == "Not Started" else " progress" if current_status == "In Progress" else ""
-                    st.markdown(f'<span class="status-pill{status_class}">{current_status}</span>', unsafe_allow_html=True)
-                    st.write(f"Recommended course: {linked_course}" if linked_course else "No course linked yet")
-                    if course_url:
-                        st.link_button("Open recommended course", course_url)
-                    st.write(card_value(step.get("recommendation", "Follow this step in your learning journey.")))
-                    status = st.selectbox("Current status", status_options, index=status_options.index(current_status) if current_status in status_options else 0, key=f"status_{step['id']}")
-                if status != step["progress_status"]:
-                    auth_db.update_progress(user["id"], step["id"], status)
-                    invalidate_user_data(user["id"])
-                    st.rerun()
-        else: st.dataframe(path, width="stretch", hide_index=True)
-    if selected_view == "Progress":
-        st.subheader("Progress overview")
-        progress_columns = st.columns(3)
-        with progress_columns[0]:
-            st.metric("Completed steps", completed)
-        with progress_columns[1]:
-            st.metric("In progress", int((path.get("progress_status", pd.Series(dtype=str)) == "In Progress").sum()))
-        with progress_columns[2]:
-            st.metric("Completed skills", len(profile.get("Completed Skills", "").split(", ")) if profile.get("Completed Skills", "") not in {"", "None yet"} else 0)
-        st.progress(completed / total if total else 0, text=f"Overall progress · {completed} of {total} steps")
-        if quiz_results:
-            latest_quiz = quiz_results[-1]
-            st.markdown(f'<div class="info-card"><div class="card-title">Quiz performance</div><div class="card-meta">Latest result: {card_value(latest_quiz.get("percentage"))}% · {card_value(latest_quiz.get("score"))} correct answers</div></div>', unsafe_allow_html=True)
-        else:
-            st.info("Complete a quiz to see your performance here.")
-    if selected_view == "Quiz":
+    if selected_view == "Overview":
+        render_overview(user, profile, path, courses, data, dynamic)
+    elif selected_view == "My Learning Profile":
+        render_profile_page(user, profile)
+    elif selected_view == "Learning Path":
+        render_page_header(
+            "Personalized roadmap",
+            "Your learning path",
+            "Follow topic prerequisites in order and update completion as you make progress.",
+        )
+        graph_tab, account_tab = st.tabs(["Knowledge Graph journey", "Account learning plan"])
+        with graph_tab:
+            render_educational_learning_path(user)
+        with account_tab:
+            render_account_learning_path(user, path, dynamic)
+    elif selected_view == "Course Recommendations":
+        render_page_header(
+            "Curated learning resources",
+            "Course recommendations",
+            "Explore mapped courses and the recommendations already attached to your account.",
+        )
+        mapped_tab, account_tab = st.tabs(["Knowledge Graph courses", "Account recommendations"])
+        with mapped_tab:
+            render_educational_courses(user)
+        with account_tab:
+            render_legacy_courses(user, courses, path, dynamic)
+    elif selected_view == "Career Insights":
+        render_career_insights(user, gaps, path)
+    elif selected_view == "Progress Tracking":
+        render_progress_tracking(user, path, dynamic)
+    elif selected_view == "About Project":
+        render_about_project()
+    elif selected_view == "Quizzes":
+        render_page_header(
+            "Practice and review",
+            "Quizzes",
+            "Your existing account-based quizzes and results.",
+        )
+    if selected_view == "Quizzes":
         if path.empty: st.info("No learning steps available.")
         else:
             skill_column = "skill" if dynamic else "Skill"
@@ -895,7 +1604,7 @@ def dashboard(user):
                         for index, resource in enumerate(resources):
                             with resource_columns[index % len(resource_columns)]:
                                 render_card(resource["title"], f'<div class="card-meta">{resource["description"]}<br><strong>Provider:</strong> {resource["provider"]}</div>', status="Recommended", card_class="course-card")
-                                st.link_button("Open Resource", resource["url"], use_container_width=True)
+                                st.link_button("Open Resource", resource["url"], width="stretch")
                     if st.button("Retry quiz"):
                         st.session_state.quiz_used_questions[quiz_key].update(row["question"] for row in quiz_rows)
                         st.session_state.quiz_attempt = enrich_quiz_rows(selected_skill, auth_db.create_quiz_attempt(user["id"], selected_skill, stage, user["preferred_level"], st.session_state.quiz_used_questions[quiz_key]))
@@ -916,29 +1625,6 @@ def dashboard(user):
                 st.dataframe(results[["skill", "score", "total_questions", "percentage", "pass_fail", "submitted_at", "learning_path_status"]], width="stretch", hide_index=True)
             elif not active_quiz:
                 st.info("No quiz attempts yet.")
-    if selected_view == "RAG Assistant":
-        st.markdown('<div class="eyebrow">Grounded learning assistant</div><h2>Ask about your learning path</h2>', unsafe_allow_html=True)
-        st.caption("Get guidance grounded in your learning path and the platform knowledge base. Your question is processed only when you ask.")
-        question = st.text_input("Your question", placeholder="What should I learn next?", key="rag_question")
-        debug_rag = st.checkbox("Show retrieval diagnostics", value=False)
-        if st.button("Ask / Generate Answer", type="primary"):
-            if not question.strip():
-                st.warning("Enter a question first.")
-            else:
-                st.session_state.rag_results = rag_search(question.strip(), user)
-                st.session_state.rag_answer = grounded_answer(question.strip(), st.session_state.rag_results, path, user)
-        if st.session_state.get("rag_answer"):
-            st.markdown('<div class="answer-card"><div class="card-title">Answer</div>', unsafe_allow_html=True)
-            st.markdown(st.session_state.rag_answer)
-            st.markdown('</div>', unsafe_allow_html=True)
-            results = st.session_state.get("rag_results", [])
-            if debug_rag and results and "error" not in results[0]:
-                st.subheader("Retrieved Chunks")
-                for result in results:
-                    st.expander(f"{result['source']} · {result['score']:.3f}").write(result["content"])
-                st.caption("Final context includes the retrieved chunks and the user's incomplete learning path.")
-
-
 if "user_id" not in st.session_state:
     auth_page()
 else:
@@ -950,13 +1636,4 @@ else:
     if user is None:
         st.session_state.pop("user_id")
         st.rerun()
-    with st.sidebar:
-        st.markdown("## ◈ AI Learning Path")
-        st.caption("Personalised study studio")
-        st.markdown('<div style="height:1px;background:#dbeafe;margin:.7rem 0 1rem"></div>', unsafe_allow_html=True)
-        first_letter = str(user["full_name"]).strip()[:1].upper() or "L"
-        st.markdown(f'<div class="profile-mini"><span class="avatar">{first_letter}</span><strong>{user["full_name"]}</strong><br><small>{card_value(user.get("career_goal"), "Learner")}</small></div>', unsafe_allow_html=True)
-        if st.button("Logout", use_container_width=True):
-            st.session_state.clear()
-            st.rerun()
     dashboard(user)

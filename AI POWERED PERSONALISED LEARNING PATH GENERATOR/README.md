@@ -45,9 +45,13 @@ streamlit run streamlit_app.py
 
 The deployment entry point is `streamlit_app.py` at the repository root. It runs the same authenticated dashboard in `AI POWERED PERSONALISED LEARNING PATH GENERATOR/app.py`; it is not a demo or landing page.
 
-Push `streamlit_app.py`, `requirements.txt`, `.streamlit/config.toml`, the complete `AI POWERED PERSONALISED LEARNING PATH GENERATOR/` directory, and its tracked `Dataset/Processed/RAG/faiss_index.index` and `knowledge_chunks.pkl` assets. Do not push `.streamlit/secrets.toml`, `streamlit/secrets.toml`, `*.db`, or `*.sqlite`; use `.streamlit/secrets.toml.example` as the safe template.
+The deployment entry point and current architecture are documented in the repository-root [README](../README.md). The app reads the existing RAG assets from `Dataset/Processed/RAG/` by default; set `RAG_ASSET_DIR` to an externally mounted directory when assets are stored outside the repository. That directory must contain the existing RAG CSV outputs used by the dashboard as well as `faiss_index.index` and `knowledge_chunks.pkl`. Do not add large regenerated FAISS indexes or chunk files to GitHub. Never push `.streamlit/secrets.toml`, `streamlit/secrets.toml`, `*.db`, or `*.sqlite`; use `.streamlit/secrets.toml.example` as the safe template.
 
-In Streamlit Cloud, choose the repository, branch, and `streamlit_app.py` as the main file. Add the SMTP values from the example file in App settings > Secrets. Password reset also needs `APP_BASE_URL` set to the deployed app URL. The embedding model `all-MiniLM-L6-v2` is downloaded by Sentence Transformers on first RAG use and cached by the app.
+## Educational recommendation view
+
+The **Educational Path** view reads the existing root-level `data/educational_dataset/`, `data/knowledge_graph/`, and `data/evaluation/` exports. It uses the expanded educational mapping for course selection and the existing Knowledge Graph for prerequisite ordering. See the repository-root README for dataset details, local setup, and evaluation scope.
+
+In Streamlit Cloud, choose the repository, branch, and root `streamlit_app.py` as the main file, and select Python 3.13 to match the tested local environment. Configure `[database]` with a managed PostgreSQL connection in App settings > Secrets; SQLite storage on Community Cloud is ephemeral. SMTP settings and the root `APP_BASE_URL` secret are only needed for password-reset emails. The `[rag].api_key` is optional; without it, retrieval and a deterministic fallback remain available. The embedding model `all-MiniLM-L6-v2` is downloaded by Sentence Transformers on first RAG use and cached by the app.
 
 `auth_db.py` is the current database layer used by the application. Local development defaults to SQLite; Streamlit Cloud can use PostgreSQL/Supabase by setting `database.backend = "postgresql"` and `database.url` in Streamlit Secrets. The adapter preserves the existing application queries, translates SQLite upserts/placeholders, applies the schema on first connection, and commits/rolls back each request. Store the connection URL in Streamlit Secrets, never in Git.
 
